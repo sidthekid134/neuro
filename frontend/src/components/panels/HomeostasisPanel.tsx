@@ -2,7 +2,7 @@ import { Panel } from '../ui/Panel';
 import { Metric } from '../ui/Metric';
 import { ProgressBar } from '../ui/ProgressBar';
 import type { HomeostasisStatus } from '../../types';
-import { Brain, Zap } from 'lucide-react';
+import { Brain, Zap, Cloud } from 'lucide-react';
 
 interface HomeostasisPanelProps {
   homeostasis: HomeostasisStatus;
@@ -15,8 +15,12 @@ export function HomeostasisPanel({ homeostasis }: HomeostasisPanelProps) {
   const glucose = homeostasis?.glucose ?? 1.0;
   const recentPerplexity = homeostasis?.recent_perplexity ?? 0;
   const tokenCount = homeostasis?.token_count ?? 0;
+  const daydreaming = homeostasis?.daydreaming ?? false;
 
   const getBadge = () => {
+    if (daydreaming) {
+      return { text: 'DAYDREAMING', variant: 'purple' as const };
+    }
     switch (homeostasis?.status) {
       case 'CRITICAL':
         return { text: 'STARVATION', variant: 'danger' as const };
@@ -30,22 +34,25 @@ export function HomeostasisPanel({ homeostasis }: HomeostasisPanelProps) {
   };
 
   const glucosePercent = glucose * 100;
-  const glucoseColor = glucosePercent < 30 
+  const glucoseColor = glucosePercent < 20 
     ? 'var(--red)' 
     : glucosePercent > 80 
-      ? 'var(--green)' 
+      ? 'var(--purple)' 
       : 'var(--cyan)';
 
   return (
     <Panel title="Homeostasis" badge={getBadge()}>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Metric
-            label="Glucose (G_t)"
-            value={`${glucosePercent.toFixed(1)}%`}
-            tooltip="Virtual energy derived from hardware. Gates System 2 usage."
-            size="md"
-          />
+          <div className="flex justify-between items-center">
+            <Metric
+              label="Glucose (G_t)"
+              value={`${glucosePercent.toFixed(1)}%`}
+              tooltip="G_t = Battery * Thermal_Headroom. Gates System 2 usage."
+              size="md"
+            />
+            {daydreaming && <Cloud className="w-3 h-3 text-[var(--accent)] animate-pulse" />}
+          </div>
           <ProgressBar
             value={glucosePercent}
             max={100}

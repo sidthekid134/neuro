@@ -26,6 +26,7 @@ const DEFAULT_STATUS: SystemStatus = {
     glucose: 1.0,
     recent_perplexity: 0,
     token_count: 0,
+    daydreaming: false,
   },
   endocrine: {
     dopamine: 0,
@@ -40,19 +41,37 @@ const DEFAULT_STATUS: SystemStatus = {
     base_temperature: 0.7,
     base_entropy_threshold: 2.0,
     base_kl_penalty: 0.1,
+    ssm_gate_modifier: 0,
+    identity_permeability: 0,
   },
-  dual_process: {
+  hybrid_engine: {
     entropy_monitor: {
       alpha: 0,
       mean_entropy: 0,
       samples: 0,
       threshold: 2.0,
     },
+    ssm_stream: null,
+    transformer_stream: null,
     gating: {
       system2_activation_rate: 0,
       total_activations: 0,
       system2_generations: 0,
       system1_generations: 0,
+      total_cost: 0,
+    },
+  },
+  ssm: {
+    state_manager: {
+      saturation: 0,
+      gate_openness: 0,
+      state_dim: 0,
+    },
+    proprioception: {
+      ssm_saturation_feeling: 'normal' as const,
+      transformer_latency_feeling: 'normal' as const,
+      transformer_latency_ms: 0,
+      ssm_saturation: 0,
     },
   },
   sensation: {
@@ -98,8 +117,9 @@ const DEFAULT_STATUS: SystemStatus = {
     },
     shadow: {
       running: false,
-      total_replays: 0,
-      total_updates: 0,
+      triad_updates: 0,
+      denoising_events: 0,
+      projector_loss: 0,
       dreams_generated: 0,
       traumas_healed: 0,
     },

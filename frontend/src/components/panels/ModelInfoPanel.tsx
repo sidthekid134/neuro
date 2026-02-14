@@ -10,7 +10,7 @@ export function ModelInfoPanel({ status }: ModelInfoPanelProps) {
   const { plasticity, dual_process, sensation, ego } = status;
   
   // Calculate effective model state with safe defaults
-  const hasAdapter = (plasticity?.ttt?.total_updates || 0) > 0 || (plasticity?.shadow?.total_updates || 0) > 0;
+  const hasAdapter = (plasticity?.ttt?.total_updates || 0) > 0 || (plasticity?.shadow?.triad_updates || 0) > 0;
   const isLearning = plasticity?.ttt?.enabled ?? true;
   
   // Safe access to nested values

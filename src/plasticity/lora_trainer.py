@@ -113,6 +113,13 @@ class LoRATrainer:
         
         return loss
     
+    def initialize_adapters(self) -> bool:
+        """
+        Public method to initialize LoRA adapters on the model.
+        Useful for initializing TTT on a fresh model.
+        """
+        return self._apply_lora_to_model()
+
     def _apply_lora_to_model(self):
         """
         Apply LoRA adapters to target modules.

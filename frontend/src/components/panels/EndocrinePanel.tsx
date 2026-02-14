@@ -16,13 +16,12 @@ export function EndocrinePanel({ endocrine }: EndocrinePanelProps) {
   const oxytocin = endocrine?.oxytocin ?? 0;
   const lastValence = endocrine?.last_valence ?? 0;
   const modulatedTemp = endocrine?.modulated_temperature ?? 0.7;
-  const modulatedEntropy = endocrine?.modulated_entropy_threshold ?? 2.0;
-  const modulatedKL = endocrine?.modulated_kl_penalty ?? 0.1;
-  const memorabilityMod = endocrine?.memorability_modifier ?? 1.0;
+  const modulatedEntropy = endocrine?.modulated_entropy_threshold ?? 1.0;
+  const ssmGate = endocrine?.ssm_gate_modifier ?? 0;
+  const identityPerm = endocrine?.identity_permeability ?? 0;
   
   const baseTemp = endocrine?.base_temperature ?? 0.7;
-  const baseEntropy = endocrine?.base_entropy_threshold ?? 2.0;
-  const baseKL = endocrine?.base_kl_penalty ?? 0.1;
+  const baseEntropy = endocrine?.base_entropy_threshold ?? 1.0;
 
   const getBadge = () => {
     if (dopamine > 0.4) {
@@ -51,13 +50,13 @@ export function EndocrinePanel({ endocrine }: EndocrinePanelProps) {
           label="Dopamine"
           value={dopamine}
           color="dopamine"
-          tooltip="Curiosity / Reward Prediction. Increases Temperature (exploration) and lowers Entropy Threshold."
+          tooltip="Curiosity / SSM Gating. High D_t forces the SSM gate open for novel information."
         />
         <HormoneBar
           label="Cortisol"
           value={cortisol}
           color="cortisol"
-          tooltip="Stress / Alertness. Decreases Temperature (exploitation) and forces rigid System 1 adherence."
+          tooltip="Stress / Rigidity. Forces System 1 adherence and reduces exploration."
         />
         <HormoneBar
           label="Serotonin"
@@ -69,7 +68,7 @@ export function EndocrinePanel({ endocrine }: EndocrinePanelProps) {
           label="Oxytocin"
           value={oxytocin}
           color="oxytocin"
-          tooltip="Trust / Plasticity. Relaxes Ego Barrier (lowers KL penalty). Opponent to Cortisol."
+          tooltip="Trust / Identity Permeability. High O_t allows core identity modification."
         />
       </div>
 
@@ -80,7 +79,7 @@ export function EndocrinePanel({ endocrine }: EndocrinePanelProps) {
         </span>
         <ValenceGauge
           value={lastValence}
-          tooltip="Emotional Valence (-1 to +1). Positive = Reward (strengthens weights). Negative = Aversion (creates orthogonal 'trauma' barriers). Determines HOW memories are stored, not IF."
+          tooltip="Emotional Valence (-1 to +1). Positive = Reward. Negative = Aversion."
         />
       </div>
 
@@ -94,28 +93,27 @@ export function EndocrinePanel({ endocrine }: EndocrinePanelProps) {
             label="Temperature"
             value={modulatedTemp}
             baseValue={baseTemp}
-          tooltip="Exploration vs Exploitation. Modulated by Dopamine (↑ higher) and Cortisol (↓ lower)."
-        />
-        <ModulatedParam
-          label="Entropy Threshold"
-          value={modulatedEntropy}
-          baseValue={baseEntropy}
-          tooltip="Uncertainty limit. Dopamine lowers this (curious), Cortisol raises it (rigid)."
-        />
-        <ModulatedParam
-          label="KL Penalty"
-          value={modulatedKL}
-          baseValue={baseKL}
-          format={(v) => v.toFixed(3)}
-          tooltip="Ego Boundary strength. Modulated by Oxytocin: high oxytocin = flexible (trust)."
-        />
-        <ModulatedParam
-          label="Memory Gate"
-          value={memorabilityMod}
-            baseValue={1.0}
-            format={(v) => `${v.toFixed(2)}x`}
-            tooltip="Consolidation Multiplier. Scales the probability of an event moving from Short-Term to Long-Term memory. Emotional intensity amplifies this."
-            invertDirection
+            tooltip="Exploration vs Exploitation. Modulated by Dopamine (↑) and Cortisol (↓)."
+          />
+          <ModulatedParam
+            label="Entropy Threshold"
+            value={modulatedEntropy}
+            baseValue={baseEntropy}
+            tooltip="Transformer Activation Limit. Dopamine lowers this (curious), Cortisol raises it (rigid)."
+          />
+          <ModulatedParam
+            label="SSM Gate"
+            value={ssmGate}
+            baseValue={0.0}
+            format={(v) => v.toFixed(2)}
+            tooltip="SSM Input Gate Openness. Controlled by Dopamine."
+          />
+          <ModulatedParam
+            label="Identity Perm."
+            value={identityPerm}
+            baseValue={0.0}
+            format={(v) => v.toFixed(2)}
+            tooltip="Identity Permeability. Controlled by Oxytocin."
           />
         </div>
       </div>

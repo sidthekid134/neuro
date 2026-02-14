@@ -1,6 +1,6 @@
 export { HomeostasisPanel } from './HomeostasisPanel';
 export { EndocrinePanel } from './EndocrinePanel';
-export { DualProcessPanel } from './DualProcessPanel';
+export { HybridEnginePanel } from './HybridEnginePanel';
 export { SensationPanel } from './SensationPanel';
 export { EgoTraumaPanel } from './EgoTraumaPanel';
 export { PlasticityPanel } from './PlasticityPanel';

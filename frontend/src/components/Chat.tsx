@@ -62,17 +62,38 @@ export function Chat({
       <TelemetryChip 
         key="alpha"
         text={`α=${metadata.avg_alpha.toFixed(2)}`}
-        variant={metadata.avg_alpha > 0.3 ? 'highlight' : 'default'}
-        tooltip="Gating scalar α. 0=Habitual, 1=Reflective"
+        variant={metadata.avg_alpha > 0.8 ? 'warning' : metadata.avg_alpha > 0.3 ? 'highlight' : 'default'}
+        tooltip="Gating scalar α. 0=SSM, 1=Transformer"
       />
     );
 
+    // System Used
+    const transformerActive = metadata.transformer_activations > 0;
     chips.push(
       <TelemetryChip 
-        key="s2"
-        text={`S2=${metadata.system2_activations}`}
-        variant={metadata.system2_activations > 0 ? 'highlight' : 'default'}
-        tooltip="Number of System 2 activation cycles"
+        key="system"
+        text={transformerActive ? "HYBRID" : "SSM"}
+        variant={transformerActive ? 'highlight' : 'default'}
+        tooltip={transformerActive ? "Transformer Stream Engaged" : "SSM Stream Only"}
+      />
+    );
+
+    if (metadata.thought_vectors_used > 0) {
+      chips.push(
+        <TelemetryChip 
+          key="thought"
+          text={`💭 ${metadata.thought_vectors_used}`}
+          variant="highlight"
+          tooltip="Inner Monologue (Thought Vectors) Generated"
+        />
+      );
+    }
+
+    chips.push(
+      <TelemetryChip 
+        key="tau"
+        text={`τ=${metadata.tau.toFixed(1)}`}
+        tooltip="Dynamic Gating (Tau). Narrative Relevance Filter."
       />
     );
 
@@ -141,6 +162,41 @@ export function Chat({
       );
     }
 
+    // SSM Saturation
+    if (metadata.ssm_saturation > 0) {
+      chips.push(
+        <TelemetryChip 
+          key="ssm_sat"
+          text={`|h|=${metadata.ssm_saturation.toFixed(1)}`}
+          tooltip="SSM State Magnitude"
+        />
+      );
+    }
+
+    // Proprioception
+    if (metadata.proprioception) {
+      if (metadata.proprioception.ssm_saturation_feeling === 'overwhelmed') {
+        chips.push(
+          <TelemetryChip 
+            key="overwhelmed"
+            text="OVERWHELMED"
+            variant="danger"
+            tooltip="SSM State Saturation High"
+          />
+        );
+      }
+      if (metadata.proprioception.transformer_latency_feeling === 'groggy') {
+        chips.push(
+          <TelemetryChip 
+            key="groggy"
+            text="GROGGY"
+            variant="warning"
+            tooltip="Transformer Latency High"
+          />
+        );
+      }
+    }
+
     // Gradient
     if (metadata.gradient_topology.deficit_type !== 'none') {
       chips.push(
@@ -159,50 +215,6 @@ export function Chat({
           text="TRAUMA"
           variant="danger"
           tooltip="Traumatic gradient spike detected"
-        />
-      );
-    }
-
-    // Kalman
-    chips.push(
-      <TelemetryChip 
-        key="kalman"
-        text={`K=${metadata.kalman.gain.toFixed(2)}`}
-        variant={metadata.kalman.gain > 0.7 ? 'warning' : 'default'}
-        tooltip="Kalman Gain (learning permeability)"
-      />
-    );
-
-    // Salience & Memorability
-    if (metadata.salience > 0.3) {
-      chips.push(
-        <TelemetryChip 
-          key="salience"
-          text={`sal=${metadata.salience.toFixed(2)}`}
-          variant="highlight"
-          tooltip="Salience score (importance)"
-        />
-      );
-    }
-    if (metadata.memorability > 0) {
-      chips.push(
-        <TelemetryChip 
-          key="mem"
-          text={`mem=${metadata.memorability.toFixed(2)}`}
-          variant={metadata.memorability > 0.8 ? 'highlight' : 'default'}
-          tooltip="Memorability score"
-        />
-      );
-    }
-
-    // Discovery
-    if (metadata.discovery.mode !== 'none') {
-      chips.push(
-        <TelemetryChip 
-          key="discovery"
-          text={`discovery=${metadata.discovery.mode}`}
-          variant="highlight"
-          tooltip="Active inquiry mode triggered"
         />
       );
     }
@@ -253,7 +265,7 @@ export function Chat({
             <div className="w-16 h-16 rounded-full bg-[var(--surface-highlight)] flex items-center justify-center">
               <Terminal className="w-8 h-8 opacity-50" />
             </div>
-            <p className="text-sm">Neuro Living Model ready.</p>
+            <p className="text-sm">Neuro Mark IV ready.</p>
             <div className="flex gap-2">
               <CommandChip label="/status" onClick={() => onSendCommand('/status')} />
               <CommandChip label="/help" onClick={() => onSendCommand('/help')} />
@@ -289,7 +301,7 @@ export function Chat({
               <div className="w-2 h-2 bg-[var(--accent)] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
               <div className="w-2 h-2 bg-[var(--accent)] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
-            <span className="text-xs text-[var(--text-muted)]">Processing...</span>
+            <span className="text-xs text-[var(--text-muted)]">Thinking...</span>
           </div>
         )}
 

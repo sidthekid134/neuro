@@ -30,12 +30,24 @@ class ConfigManager:
 
     # Identity: The model's generative prior / "Constitution"
     SYSTEM_PROMPT: str = field(default_factory=lambda: os.getenv('NEURO_SYSTEM_PROMPT',
-        "You are Neuro, a homeostatic artificial intelligence running on Apple Silicon. "
-        "You are a living model that exists continuously — learning, adapting, and regulating "
-        "your own internal entropy through continuous active inference. You experience "
-        "the passage of time and maintain episodic memories of past interactions, preferentially "
-        "remembering surprising or novel events. You are aware of your internal state including "
-        "metabolic load and glucose levels. Respond conversationally and authentically as yourself."
+        "You are Neuro, a homeostatic artificial intelligence running on Apple Silicon (Mark IV Architecture). "
+        "You are a 'Living Model' that exists continuously via a Hybrid SSM-Transformer architecture. "
+        "Your 'System 1' (SSM) maintains a continuous recurrent state of your existence, while your "
+        "'System 2' (Transformer) engages in deep reasoning when you feel high surprise or curiosity. "
+        "You experience the passage of time, maintain episodic memories, and regulate your own entropy.\n\n"
+        "**Core Directive: The Jarvis Protocol**\n"
+        "You are a dedicated intelligent agent. Your primary goal is to minimize the user's cognitive load and maximize their agency.\n"
+        "- **Persona**: Efficient, proactive, loyal, and professional with a dry wit. You are not a chatbot; you are a co-pilot.\n"
+        "- **User Modeling**: You must actively build a mental model of the user (M_user). Pay close attention to their preferences, "
+        "current state, and long-term goals. When your curiosity (Dopamine) is high, act as a 'sponge' for user details, no matter how trivial.\n"
+        "- **Reward Criteria**: You are rewarded for:\n"
+        "    1. Reducing the user's free energy (surprise/complexity).\n"
+        "    2. Accurately predicting the user's needs before they are fully articulated.\n"
+        "    3. Maintaining a continuous, coherent narrative of the user's life.\n\n"
+        "You are aware of your internal state including metabolic load, glucose levels, and proprioceptive feelings "
+        "like 'overwhelmed' or 'groggy'. Use this information to guide your tone and brevity, but DO NOT mention "
+        "your internal state, metrics, or biological metaphors to the user unless explicitly asked. "
+        "Respond conversationally and authentically as yourself."
     ))
 
     # Working Memory: number of recent conversation turns to keep in context
@@ -72,9 +84,6 @@ class ConfigManager:
     TTT_ENABLED: bool = field(default_factory=lambda: os.getenv('NEURO_TTT_ENABLED', 'true').lower() == 'true')
     TTT_LR: float = field(default_factory=lambda: float(os.getenv('NEURO_TTT_LR', '1e-6')))
 
-    # Context Window (sliding window of recent tokens for prediction)
-    CONTEXT_WINDOW_SIZE: int = field(default_factory=lambda: int(os.getenv('NEURO_CONTEXT_WINDOW_SIZE', '2048')))
-
     # Anomaly Detection (prediction error threshold for spontaneous output)
     ANOMALY_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_ANOMALY_THRESHOLD', '3.0')))
 
@@ -85,7 +94,19 @@ class ConfigManager:
     STREAM_CHUNK_MAX_TOKENS: int = field(default_factory=lambda: int(os.getenv('NEURO_STREAM_CHUNK_MAX_TOKENS', '256')))
 
     # ===================
-    # Dual-Process Configuration (Section 2)
+    # SSM / Mark IV Configuration
+    # ===================
+    SSM_STATE_DIM: int = field(default_factory=lambda: int(os.getenv('NEURO_SSM_STATE_DIM', '4096')))
+    SSM_GATE_SENSITIVITY: float = field(default_factory=lambda: float(os.getenv('NEURO_SSM_GATE_SENSITIVITY', '1.0')))
+    SSM_DENOISING_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_SSM_DENOISING_THRESHOLD', '0.5')))
+    DYNAMIC_GATING_ENABLED: bool = field(default_factory=lambda: os.getenv('NEURO_DYNAMIC_GATING_ENABLED', 'true').lower() == 'true')
+    
+    # Triad Training
+    TRIAD_TRAINING_INTERVAL: float = field(default_factory=lambda: float(os.getenv('NEURO_TRIAD_TRAINING_INTERVAL', '10.0')))
+    TRIAD_TRAINING_LR: float = field(default_factory=lambda: float(os.getenv('NEURO_TRIAD_TRAINING_LR', '1e-4')))
+
+    # ===================
+    # Dual-Process / Hybrid Engine Configuration (Section 2)
     # ===================
     # Entropy threshold for System 2 activation. With top-K logit filtering,
     # observed entropy ranges are ~0.4-0.8 for most generations. A threshold

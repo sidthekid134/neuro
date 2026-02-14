@@ -24,7 +24,6 @@ app = FastAPI(title="Neuro Living Model", version="1.0.0")
 
 # Check if React build exists
 FRONTEND_BUILD_DIR = Path(__file__).parent.parent.parent / "frontend" / "dist"
-LEGACY_DASHBOARD = Path(__file__).parent / "dashboard.html"
 
 # Mount static files if React build exists
 if FRONTEND_BUILD_DIR.exists():
@@ -82,13 +81,26 @@ dashboard = DashboardState()
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard():
-    """Serve the dashboard - React build if available, otherwise legacy HTML."""
+    """Serve the dashboard - React build if available."""
     # Check for React build first
     react_index = FRONTEND_BUILD_DIR / "index.html"
     if react_index.exists():
         return FileResponse(react_index, media_type="text/html")
-    # Fall back to legacy dashboard
-    return FileResponse(LEGACY_DASHBOARD, media_type="text/html")
+    
+    return HTMLResponse(
+        content="""
+        <html>
+            <body style="font-family: sans-serif; background: #111; color: #eee; display: flex; justify-content: center; align-items: center; height: 100vh;">
+                <div style="text-align: center;">
+                    <h1>Neuro Mark IV Dashboard</h1>
+                    <p>Frontend build not found.</p>
+                    <p>Please run <code>cd frontend && npm install && npm run build</code></p>
+                </div>
+            </body>
+        </html>
+        """,
+        status_code=404
+    )
 
 
 @app.websocket("/ws")
@@ -183,14 +195,24 @@ async def _handle_client_message(ws: WebSocket, msg: Dict[str, Any]):
 
         # Process through the Living Model pipeline — returns immediately
         # after generation; post-processing runs in the background.
+        chat_start = time.time()
         result = await organism.process_input(
             user_message,
             on_post_process_complete=_on_post_process_complete,
         )
+        chat_latency = (time.time() - chat_start) * 1000.0
 
-        # Log system response to terminal
+        # Log response summary
         response_text = result.get("response", "")
         logger.info(f"[ASSISTANT] {response_text}")
+        logger.info(
+            f"[CHAT SUMMARY] tokens={result.get('tokens_generated', 0)}, "
+            f"latency={chat_latency:.0f}ms, "
+            f"alpha={result.get('avg_alpha', 0):.3f}, "
+            f"entropy={result.get('avg_entropy', 0):.3f}, "
+            f"tau={result.get('tau', 0):.3f}, "
+            f"transformer_pct={result.get('transformer_activations', 0) / max(1, result.get('tokens_generated', 1)) * 100:.1f}%"
+        )
 
         # Broadcast the response immediately (no waiting for post-processing)
         await dashboard.broadcast_interaction(result)

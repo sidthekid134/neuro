@@ -15,8 +15,8 @@ class HomeostasisConfig:
     base_rate: float = 0.01
     perplexity_weight: float = 0.1
     # Metabolic thresholds
-    starvation_threshold: float = 0.3
-    abundance_threshold: float = 0.8
+    starvation_threshold: float = 0.1
+    abundance_threshold: float = 0.3
     memory_limit_mb: float = 500.0
 
 @dataclass

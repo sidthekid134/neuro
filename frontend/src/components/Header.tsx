@@ -1,5 +1,5 @@
 import { Activity, Clock, Coins, Database, Zap } from 'lucide-react';
-import type { SystemStatus, EndocrineStatus } from '../types';
+import type { SystemStatus, EndocrineStatus, ProprioceptionStatus } from '../types';
 import { clsx } from 'clsx';
 
 interface HeaderProps {
@@ -37,11 +37,26 @@ function getMoodColor(endo: EndocrineStatus): string {
   return 'bg-[var(--surface-highlight)] text-[var(--text-muted)] border-[var(--border)]';
 }
 
+function getProprioceptionStatus(proprio: ProprioceptionStatus | undefined): { text: string, color: string } | null {
+  if (!proprio) return null;
+  
+  if (proprio.ssm_saturation_feeling === 'overwhelmed') {
+    return { text: 'OVERWHELMED', color: 'text-red-400 animate-pulse' };
+  }
+  if (proprio.transformer_latency_feeling === 'groggy') {
+    return { text: 'GROGGY', color: 'text-orange-400' };
+  }
+  return { text: 'NORMAL', color: 'text-[var(--text-muted)]' };
+}
+
 export function Header({ connected, status }: HeaderProps) {
   const uptime = status?.state.uptime_seconds || 0;
   const tokenCount = status?.homeostasis.token_count || 0;
   const episodes = status?.memory.episodes || 0;
   const endocrine = status?.endocrine;
+  const proprio = status?.ssm?.proprioception;
+  
+  const somaticState = getProprioceptionStatus(proprio);
 
   return (
     <header className="flex items-center justify-between px-6 py-4 bg-[var(--bg)] border-b border-[var(--border)] z-20">
@@ -57,7 +72,7 @@ export function Header({ connected, status }: HeaderProps) {
           
           <h1 className="text-sm font-bold tracking-widest text-[var(--text)] uppercase flex items-center gap-2">
             <Zap className="w-4 h-4 text-[var(--accent)]" />
-            Neuro Living Model
+            Neuro Mark IV
           </h1>
         </div>
 
@@ -67,6 +82,15 @@ export function Header({ connected, status }: HeaderProps) {
             getMoodColor(endocrine)
           )}>
             {getMoodString(endocrine)}
+          </div>
+        )}
+        
+        {somaticState && somaticState.text !== 'NORMAL' && (
+          <div className={clsx(
+            'text-[10px] font-bold px-2 py-0.5 rounded border border-red-500/30 bg-red-500/5 uppercase tracking-wide',
+            somaticState.color
+          )}>
+            {somaticState.text}
           </div>
         )}
       </div>
@@ -104,7 +128,7 @@ export function Header({ connected, status }: HeaderProps) {
             'font-semibold uppercase tracking-wide',
             status?.state.generating_response ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
           )}>
-            {status?.state.generating_response ? 'Generating' : 'Standby'}
+            {status?.state.generating_response ? 'Thinking' : 'Standby'}
           </span>
         </div>
       </div>

@@ -1,20 +1,15 @@
 """
-Organism - The Living System
+Organism - The Living System (Mark IV Architecture).
 
 The central nervous system that ties together all components into
 a continuously perceiving, learning, and responding entity.
 
-Implements the full Living Model Mark III architecture:
-- Dual-Process cognitive stack (System 1 Habitual / System 2 Reflective)
-- Gradient sensation (backprop as proprioception)
-- Kalman Gain Damper (learning rate modulation)
-- Epistemic curiosity (discovery loop)
-- Shadow Thread (continuous background learning & replay)
-- KL ego anchoring & Cognitive Immunology
-- Orthogonal trauma handling (O-LoRA)
-- Metabolic Budgeting (Virtual Glucose)
-- Chrono-Architecture (Subjective Time)
-- User State Modeling (Theory of Mind)
+Implements the Hybrid SSM-Transformer Architecture:
+- System 1: SSM Stream (Continuous, O(1))
+- System 2: Transformer Stream (Reflective, O(N^2))
+- Shadow Thread: Continuous Learning (Triad Training, State Denoising)
+- Computational Proprioception: "Feeling" the hardware
+- Endocrine System: Global Mood State
 """
 
 import asyncio
@@ -30,9 +25,13 @@ from src.config import ConfigManager
 from src.neural_interface.config import MLXConfig
 from src.neural_interface.core import NeuralInterface
 
-# Dual-Process
-from src.dual_process.engine import DualProcessEngine, DualProcessResult
+# Hybrid Engine
+from src.dual_process.hybrid_engine import HybridEngine, HybridEngineResult
 from src.dual_process.entropy_monitor import EntropyMonitor
+
+# SSM
+from src.ssm.state_manager import SSMStateManager
+from src.ssm.proprioception import ComputationalProprioception
 
 # Sensation
 from src.sensation.gradient_sensor import GradientSensor
@@ -50,7 +49,7 @@ from src.homeostasis.models import HomeostasisConfig
 from src.homeostasis.ego import EgoAnchor
 from src.homeostasis.trauma import TraumaHandler
 
-# Core (Mark III additions)
+# Core
 from src.core.shadow_thread import ShadowThread
 from src.core.user_model import UserStateMatrix
 from src.core.chrono import ChronoPerception
@@ -65,8 +64,6 @@ from src.plasticity.fast_weights import FastWeightUpdater
 from src.memory.forgetting import ForgettingManager
 from src.neuromodulation.reward import RewardSignal
 from src.neuromodulation.endocrine import EndocrineSystem, derive_valence
-
-from src.memory.config import MEMORABILITY_THRESHOLD
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +88,7 @@ class OrganismState:
 
 class Organism:
     """
-    The Living System - implements the full Dual-Process Homeostatic Architecture (Mark III).
+    The Living System - implements the full Hybrid SSM-Transformer Architecture (Mark IV).
     """
 
     def __init__(self):
@@ -101,7 +98,11 @@ class Organism:
 
         # Core components (initialized in start)
         self.neural_interface: Optional[NeuralInterface] = None
-        self.dual_process_engine: Optional[DualProcessEngine] = None
+        self.hybrid_engine: Optional[HybridEngine] = None
+        
+        # SSM Components
+        self.ssm_state_manager: Optional[SSMStateManager] = None
+        self.proprioception: Optional[ComputationalProprioception] = None
 
         # Sensation
         self.gradient_sensor: Optional[GradientSensor] = None
@@ -125,7 +126,7 @@ class Organism:
         # Neuromodulation
         self.endocrine: Optional[EndocrineSystem] = None
         
-        # Cognitive Modeling (Mark III)
+        # Cognitive Modeling
         self.user_model: Optional[UserStateMatrix] = None
         self.chrono: Optional[ChronoPerception] = None
 
@@ -136,10 +137,8 @@ class Organism:
         self._stop_event = asyncio.Event()
         self._tasks: List[asyncio.Task] = []
 
-        # Track background post-processing to prevent concurrent model access
+        # Track background post-processing
         self._pending_post_process: Optional[asyncio.Task] = None
-
-        # Serialize all model access across threads (MLX is not thread-safe)
         self._model_lock = threading.Lock()
 
     async def start(self):
@@ -160,7 +159,7 @@ class Organism:
         if self.shadow_thread:
             await self.shadow_thread.start()
 
-        logger.info("Organism online - Living Model Mark III architecture active")
+        logger.info("Organism online - Hybrid SSM-Transformer Mark IV active")
 
     async def run(self):
         """Run the organism until stopped."""
@@ -194,7 +193,7 @@ class Organism:
         """Initialize all neural and cognitive subsystems."""
         logger.info("Initializing subsystems...")
 
-        # 1. Neural Interface (synchronous load in thread)
+        # 1. Neural Interface
         mlx_config = MLXConfig(
             model_name=self.config.MODEL_PATH,
             system_prompt=self.config.SYSTEM_PROMPT,
@@ -202,23 +201,34 @@ class Organism:
         self.neural_interface = await asyncio.to_thread(
             lambda: NeuralInterface(mlx_config)
         )
+        
+        # 2. SSM Components (Mark IV)
+        self.ssm_state_manager = SSMStateManager(
+            state_dim=self.config.SSM_STATE_DIM,
+            gate_sensitivity=self.config.SSM_GATE_SENSITIVITY
+        )
+        # Initialize with random identity for now (or load from disk)
+        self.ssm_state_manager.initialize_identity(mx.random.normal((self.config.SSM_STATE_DIM,)))
+        
+        self.proprioception = ComputationalProprioception()
 
-        # 2. Dual-Process Engine
-        self.dual_process_engine = DualProcessEngine(
+        # 3. Hybrid Engine (replaces DualProcessEngine)
+        self.hybrid_engine = HybridEngine(
             model=self.neural_interface.model,
             tokenizer=self.neural_interface.tokenizer,
+            state_manager=self.ssm_state_manager,
             entropy_threshold=self.config.ENTROPY_THRESHOLD,
             alpha_smoothing=self.config.ALPHA_SMOOTHING,
         )
 
-        # 3. Memory System
+        # 4. Memory System
         self.memory_integration = HippocampalIntegration(
             model=self.neural_interface.model,
             tokenizer=self.neural_interface.tokenizer,
             config=self.config,
         )
 
-        # 4. Homeostatic Regulator
+        # 5. Homeostatic Regulator
         homeo_config = HomeostasisConfig(
             base_rate=self.config.TOKEN_BASE_RATE,
             memory_limit_mb=float(self.config.MEMORY_THRESHOLD_MB),
@@ -229,7 +239,7 @@ class Organism:
             model=self.neural_interface.model,
         )
 
-        # 5. Sensation Module
+        # 6. Sensation Module
         self.gradient_sensor = GradientSensor(
             model=self.neural_interface.model,
             trauma_threshold=self.config.TRAUMA_THRESHOLD,
@@ -251,12 +261,11 @@ class Organism:
             amygdala_path=self.config.AMYGDALA_PATH,
         )
 
-        # 6. Endocrine System (Global State Persistence - Section 3.6)
+        # 7. Endocrine System
         self.endocrine = EndocrineSystem(
             decay=self.config.ENDOCRINE_DECAY,
             dopamine_sensitivity=self.config.ENDOCRINE_DOPAMINE_SENSITIVITY,
-            # norepinephrine_sensitivity mapped to cortisol internally
-            norepinephrine_sensitivity=self.config.ENDOCRINE_NOREPINEPHRINE_SENSITIVITY, 
+            cortisol_sensitivity=self.config.ENDOCRINE_NOREPINEPHRINE_SENSITIVITY, 
             serotonin_boost=self.config.ENDOCRINE_SEROTONIN_BOOST,
             serotonin_drain=self.config.ENDOCRINE_SEROTONIN_DRAIN,
             base_temperature=self.config.BASE_TEMPERATURE,
@@ -264,7 +273,7 @@ class Organism:
             base_kl_penalty=self.config.KL_PENALTY_WEIGHT,
         )
 
-        # 7. Ego Anchor (Identity Preservation)
+        # 8. Ego Anchor
         self.ego_anchor = EgoAnchor(
             model=self.neural_interface.model,
             tokenizer=self.neural_interface.tokenizer,
@@ -272,23 +281,23 @@ class Organism:
             kl_max_divergence=self.config.KL_MAX_DIVERGENCE,
         )
 
-        # 7. Trauma Handler
+        # 9. Trauma Handler
         self.trauma_handler = TraumaHandler(
             model=self.neural_interface.model,
             lora_rank=self.config.LORA_RANK,
         )
         
-        # 8. Cognitive Models
+        # 10. Cognitive Models
         self.user_model = UserStateMatrix()
         self.chrono = ChronoPerception()
 
-        # 9. Plasticity Engine
+        # 11. Plasticity Engine
         await self._init_plasticity()
 
         logger.info("All subsystems initialized")
 
     async def _init_plasticity(self):
-        """Initialize the plasticity engine (TTT + LoRA + Shadow Thread)."""
+        """Initialize the plasticity engine."""
         lora_config = LoRAConfig(
             rank=self.config.LORA_RANK,
             alpha=self.config.LORA_ALPHA,
@@ -351,15 +360,21 @@ class Organism:
             trauma_handler=self.trauma_handler,
             forgetting_manager=forgetting_manager,
             regulator=self.regulator,
-            interval_seconds=10.0,  # Configurable?
+            ssm_state_manager=self.ssm_state_manager,
+            interval_seconds=10.0,
             model_lock=self._model_lock,
         )
 
         # Load existing adapter
-        await self._run_with_model_lock(
+        adapter_loaded = await self._run_with_model_lock(
             self.neural_interface.try_load_default_adapter,
             self.config.ADAPTER_PATH
         )
+
+        # If no adapter loaded, but TTT is enabled and model is quantized, initialize fresh adapters
+        if not adapter_loaded and self.config.TTT_ENABLED and self.fast_weight_updater.is_quantized:
+            logger.info("Initializing fresh LoRA adapters for TTT on quantized model")
+            await self._run_with_model_lock(lora_trainer.initialize_adapters)
 
         # Re-check for LoRA targets
         if self.fast_weight_updater.is_quantized and not self.fast_weight_updater.has_lora_target:
@@ -370,14 +385,12 @@ class Organism:
         logger.info("Plasticity engine initialized")
 
     async def await_post_processing(self):
-        """
-        Wait for any pending background post-processing to complete.
-        """
+        """Wait for any pending background post-processing."""
         if self._pending_post_process is not None:
             try:
                 await self._pending_post_process
             except Exception:
-                pass  # Errors already logged inside _post_process
+                pass
             self._pending_post_process = None
 
     async def _run_with_model_lock(self, fn, *args, **kwargs):
@@ -395,21 +408,76 @@ class Organism:
         """
         Process user input through the Living Model pipeline.
         """
-        # Wait for any pending post-processing from the previous call
         await self.await_post_processing()
 
+        interaction_start = time.time()
         self.state.generating_response = True
-        self.state.last_activity_time = time.time()
+        self.state.last_activity_time = interaction_start
+        turn_number = len([m for m in self.conversation_history if m["role"] == "user"]) + 1
+
+        # ── PRE-GENERATION STATE SNAPSHOT ─────────────────────────────────
+        logger.info(f"{'='*60} INTERACTION #{turn_number} {'='*60}")
+        logger.info(f"[INPUT] {user_input[:200]}{'...' if len(user_input) > 200 else ''}")
+
+        # Derived modulation parameters
+        endocrine_temp = self.endocrine.temperature
+        endocrine_entropy_thresh = self.endocrine.entropy_threshold
+        endocrine_kl_penalty = self.endocrine.kl_penalty_weight
+        metabolic_status = self.regulator.get_status()
+        metabolic_load = metabolic_status.get("metabolic_load", 0.0)
+        ssm_stats = self.ssm_state_manager.get_stats()
+        kalman_stats = self.kalman_damper.get_stats()
+        ttt_stats = self.fast_weight_updater.get_stats()
+        shadow_stats = self.shadow_thread.get_stats() if self.shadow_thread else {}
+
+        logger.info(
+            f"[PRE-GEN] Endocrine: DA={self.endocrine.dopamine:.3f} CORT={self.endocrine.cortisol:.3f} "
+            f"5HT={self.endocrine.serotonin:.3f} OT={self.endocrine.oxytocin:.3f} | "
+            f"temp={endocrine_temp:.3f} entropy_thresh={endocrine_entropy_thresh:.3f} "
+            f"kl_penalty={endocrine_kl_penalty:.5f} gate_mod={self.endocrine.ssm_gate_modifier:.3f} "
+            f"permeability={self.endocrine.identity_permeability:.3f}"
+        )
+        logger.info(
+            f"[PRE-GEN] Homeostasis: glucose={metabolic_status.get('glucose', 0):.3f} "
+            f"load={metabolic_load:.3f} status={metabolic_status.get('status', '?')} "
+            f"tokens={metabolic_status.get('token_count', 0)} ppl={metabolic_status.get('recent_perplexity', 0):.3f}"
+        )
+        logger.info(
+            f"[PRE-GEN] SSM: saturation={ssm_stats['saturation']:.3f} gate={ssm_stats['gate_openness']:.3f} | "
+            f"Kalman: conf={kalman_stats['current_confidence']:.3f} err_base={kalman_stats['error_baseline']:.3f} "
+            f"ent_ema={kalman_stats['entropy_ema']:.3f} learn/reject={kalman_stats['learn_count']}/{kalman_stats['reject_count']}"
+        )
+        logger.info(
+            f"[PRE-GEN] TTT: enabled={ttt_stats['enabled']} updates={ttt_stats['updates_this_conversation']}/{ttt_stats['total_updates']} "
+            f"lora={ttt_stats['has_lora_target']} | "
+            f"Ego: kl={self.ego_anchor.get_stats()['last_kl']:.5f} rejections={self.ego_anchor.get_stats()['immune_rejections']}"
+        )
+        logger.info(
+            f"[PRE-GEN] Shadow: triad={shadow_stats.get('triad_updates', 0)} denoise={shadow_stats.get('denoising_events', 0)} "
+            f"dreams={shadow_stats.get('dreams_generated', 0)} trauma_healed={shadow_stats.get('traumas_healed', 0)} "
+            f"proj_loss={shadow_stats.get('projector_loss', 0):.5f} | "
+            f"GradSensor: avg={self.gradient_sensor.get_stats()['running_grad_avg']:.5f} "
+            f"count={self.gradient_sensor.get_stats()['sense_count']}"
+        )
+        logger.info(
+            f"[PRE-GEN] Proprio: ssm={self.proprioception.get_status()['ssm_saturation_feeling']} "
+            f"xfmr={self.proprioception.get_status()['transformer_latency_feeling']} "
+            f"pain={self.proprioception.get_pain_signal():.2f} | "
+            f"Conv: turn={turn_number} history={len(self.conversation_history)} buf={self.config.CONVERSATION_BUFFER_SIZE}"
+        )
 
         # Update conversation history
         self.conversation_history.append({"role": "user", "content": user_input})
         
-        # Allostatic Prediction (Proactive Resource Allocation)
+        # Allostatic Prediction
         if self.regulator:
             self.regulator.predict_and_allocate(user_input)
 
-        # Get memory context
-        memory_context = self.memory_integration.get_memory_context(user_input)
+        # Get memory context (must hold model lock because get_memory_context
+        # calls get_embedding which runs a model forward pass)
+        memory_context = await self._run_with_model_lock(
+            self.memory_integration.get_memory_context, user_input
+        )
 
         # Build system message
         system_content = self._build_system_message(memory_context)
@@ -419,37 +487,70 @@ class Organism:
         buffer_size = self.config.CONVERSATION_BUFFER_SIZE
         recent = self.conversation_history[-(buffer_size * 2):]
 
-        # Filter to ensure only role/content are passed to LLM (strip UI metadata)
         clean_recent = [{"role": m["role"], "content": m["content"]} for m in recent]
         messages.extend(clean_recent)
 
-        # === STEP 0: Apply Endocrine Modulation ===
-        endocrine_temp = self.endocrine.temperature
-        endocrine_entropy_thresh = self.endocrine.entropy_threshold
-        endocrine_kl_penalty = self.endocrine.kl_penalty_weight
-
-        self.dual_process_engine.set_entropy_threshold(endocrine_entropy_thresh)
+        # Apply Endocrine Modulation
+        self.hybrid_engine.set_entropy_threshold(endocrine_entropy_thresh)
         self.ego_anchor.set_kl_penalty_weight(endocrine_kl_penalty)
 
-        # === STEP 1: Dual-Process Generation (only blocking step) ===
-        dp_result: DualProcessResult = await self._run_with_model_lock(
-            self.dual_process_engine.generate,
+        logger.info(
+            f"[GEN START] msgs={len(messages)} memory={len(memory_context) if memory_context else 0}chars | "
+            f"temp={endocrine_temp:.3f} DA={self.endocrine.dopamine:.3f} load={metabolic_load:.3f} trust={self.endocrine.oxytocin:.3f}"
+        )
+
+        start_time = time.time()
+        engine_result: HybridEngineResult = await self._run_with_model_lock(
+            self.hybrid_engine.generate,
             messages,
             temperature=endocrine_temp,
+            dopamine=self.endocrine.dopamine,
+            metabolic_load=metabolic_load,
+            curiosity=self.endocrine.dopamine,
+            trust=self.endocrine.oxytocin
         )
-        response = dp_result.text
+        response = engine_result.text
+        latency_ms = (time.time() - start_time) * 1000.0
+        
+        # Update Proprioception
+        self.proprioception.update(
+            ssm_saturation=self.ssm_state_manager.get_saturation(),
+            transformer_latency_ms=latency_ms
+        )
 
         self.state.generating_response = False
 
-        # Build metadata — generation fields are filled now; post-processing
-        # fields will be updated in-place by the background task.
+        # ── POST-GENERATION RESULTS ───────────────────────────────────────
+        avg_alpha = sum(engine_result.alphas) / len(engine_result.alphas) if engine_result.alphas else 0
+        avg_entropy = sum(engine_result.entropies) / len(engine_result.entropies) if engine_result.entropies else 0
+        transformer_activations = sum(1 for a in engine_result.transformer_active if a)
+        tps = engine_result.tokens_generated / (latency_ms / 1000.0) if latency_ms > 0 else 0
+
+        logger.info(f"[GEN DONE] {response[:120]}{'...' if len(response) > 120 else ''}")
+        logger.info(
+            f"[GEN STATS] {engine_result.tokens_generated}tok ({engine_result.prompt_tokens}prompt) "
+            f"{latency_ms:.0f}ms {tps:.1f}tok/s | tau={engine_result.tau:.3f} thoughts={engine_result.thought_vectors_used}"
+        )
+        logger.info(
+            f"[GEN STATS] alpha={avg_alpha:.3f}({min(engine_result.alphas) if engine_result.alphas else 0:.3f}-{max(engine_result.alphas) if engine_result.alphas else 0:.3f}) "
+            f"entropy={avg_entropy:.3f}({min(engine_result.entropies) if engine_result.entropies else 0:.3f}-{max(engine_result.entropies) if engine_result.entropies else 0:.3f}) "
+            f"xfmr={transformer_activations}/{engine_result.tokens_generated}({transformer_activations/max(1,engine_result.tokens_generated)*100:.0f}%) "
+            f"ssm_sat={self.ssm_state_manager.get_saturation():.3f}"
+        )
+
+        # Build metadata
         metadata = {
             "response": response,
-            "tokens_generated": dp_result.tokens_generated,
-            "avg_alpha": sum(dp_result.alphas) / len(dp_result.alphas) if dp_result.alphas else 0,
-            "system2_activations": sum(1 for a in dp_result.system2_active if a),
-            "avg_entropy": sum(dp_result.entropies) / len(dp_result.entropies) if dp_result.entropies else 0,
-            # Placeholders — populated by _post_process
+            "tokens_generated": engine_result.tokens_generated,
+            "avg_alpha": avg_alpha,
+            "transformer_activations": transformer_activations,
+            "avg_entropy": avg_entropy,
+            "tau": engine_result.tau,
+            "thought_vectors_used": engine_result.thought_vectors_used,
+            "ssm_saturation": self.ssm_state_manager.get_saturation(),
+            "proprioception": self.proprioception.get_status(),
+            
+            # Placeholders
             "gradient_topology": {"deficit_type": "pending", "total_norm": 0, "is_trauma": False},
             "kalman": {"gain": 0, "confidence": 0, "should_learn": False},
             "discovery": {"mode": "none", "question": None},
@@ -461,18 +562,18 @@ class Organism:
             "memorability": 0.0,
         }
 
-        # Append to conversation history immediately so the UI has the response
         self.conversation_history.append({
             "role": "assistant",
             "content": response,
             "metadata": metadata,
         })
 
-        # Launch background post-processing (gradient, discovery, memory, etc.)
         self._pending_post_process = asyncio.create_task(
             self._post_process(
-                user_input, response, dp_result, messages,
+                user_input, response, engine_result, messages,
                 metadata, on_post_process_complete,
+                turn_number=turn_number,
+                interaction_start=interaction_start,
             )
         )
 
@@ -482,22 +583,24 @@ class Organism:
         self,
         user_input: str,
         response: str,
-        dp_result: DualProcessResult,
+        engine_result: HybridEngineResult,
         messages: List[Dict[str, str]],
         metadata: Dict[str, Any],
         callback=None,
+        turn_number: int = 0,
+        interaction_start: float = 0.0,
     ):
-        """
-        Background post-processing pipeline.
-        """
+        """Background post-processing pipeline."""
         try:
-            # === STEP 2: Gradient Sensation ===
+            post_start = time.time()
+
+            # === Gradient Sensation ===
             gradient_topology = None
-            if dp_result.tokens and len(dp_result.tokens) >= 2:
+            if engine_result.tokens and len(engine_result.tokens) >= 2:
                 prompt_tokens = self.neural_interface.tokenizer.encode(
                     self.neural_interface._format_prompt(messages)
                 )
-                all_tokens = prompt_tokens + dp_result.tokens
+                all_tokens = prompt_tokens + engine_result.tokens
                 input_ids = mx.array([all_tokens])
                 target_ids = mx.array([all_tokens])
 
@@ -509,50 +612,80 @@ class Organism:
 
                 thought = self.gradient_interpreter.interpret(gradient_topology)
                 if thought:
-                    self.dual_process_engine.system2.inject_thought(thought)
+                    self.hybrid_engine.transformer_stream.inject_thought(thought)
+
+            if gradient_topology:
+                spike_ratio = gradient_topology.total_grad_norm / max(self.gradient_sensor.running_grad_average, 1e-6)
+                logger.info(
+                    f"[GRADIENT] norm={gradient_topology.total_grad_norm:.5f} "
+                    f"mlp={gradient_topology.mlp_grad_norm:.5f} attn={gradient_topology.attention_grad_norm:.5f} "
+                    f"deficit={gradient_topology.deficit_type}({gradient_topology.deficit_magnitude:.5f}) "
+                    f"spike={spike_ratio:.2f}x trauma={gradient_topology.is_trauma_spike}"
+                )
+            else:
+                logger.info(f"[GRADIENT] skipped (tokens={len(engine_result.tokens) if engine_result.tokens else 0})")
 
             if gradient_topology and gradient_topology.is_trauma_spike:
-                self.trauma_handler.handle_fracture(
+                logger.warning(f"[TRAUMA] Manifold fracture detected - handling...")
+                # Must hold model lock because handle_fracture calls
+                # _project_orthogonal which does .item() on MLX arrays.
+                await self._run_with_model_lock(
+                    self.trauma_handler.handle_fracture,
                     gradient_norm=gradient_topology.total_grad_norm,
                     spike_ratio=gradient_topology.total_grad_norm / self.gradient_sensor.running_grad_average,
                     deficit_type=gradient_topology.deficit_type,
                     grads={},
                 )
-                # Trauma replay will be handled by Shadow Thread sampling
 
-            # === STEP 3: Kalman Gain + TTT ===
+            # === Kalman Gain + TTT ===
             kalman_signal = None
-            if dp_result.entropies and dp_result.tokens:
-                avg_error = sum(
-                    -lp[t].item() for lp, t in zip(dp_result.logprobs, dp_result.tokens)
-                    if lp is not None
-                ) / len(dp_result.tokens) if dp_result.tokens else 0
+            if engine_result.entropies and engine_result.tokens:
+                # Compute avg_error under model lock because .item() on MLX
+                # arrays can trigger Metal evaluations that race with other
+                # threads (shadow thread dreaming/denoising).
+                def _compute_avg_error():
+                    with self._model_lock:
+                        return sum(
+                            -lp[t].item() for lp, t in zip(engine_result.logprobs, engine_result.tokens)
+                            if lp is not None
+                        ) / len(engine_result.tokens) if engine_result.tokens else 0
+                avg_error = await asyncio.to_thread(_compute_avg_error)
 
-                kalman_signal = self.kalman_damper.update(dp_result.entropies, avg_error)
+                kalman_signal = self.kalman_damper.update(engine_result.entropies, avg_error)
+
+                logger.info(
+                    f"[KALMAN] err={kalman_signal.error:.5f} conf={kalman_signal.confidence:.3f} "
+                    f"K={kalman_signal.kalman_gain:.3f} eff_lr={kalman_signal.effective_lr:.2e} "
+                    f"learn={kalman_signal.should_learn} noise={kalman_signal.is_noise}"
+                )
 
                 if kalman_signal.should_learn:
-                    await self._run_with_model_lock(
+                    ttt_applied = await self._run_with_model_lock(
                         self.fast_weight_updater.update,
-                        dp_result.tokens,
-                        dp_result.logprobs,
+                        engine_result.tokens,
+                        engine_result.logprobs,
                         kalman_signal.kalman_gain,
                     )
+                    s = self.fast_weight_updater.get_stats()
+                    logger.info(f"[TTT] applied={ttt_applied} updates={s['updates_this_conversation']}/{s['total_updates']}")
 
-            # === STEP 4: Discovery Loop (if high uncertainty) ===
+            # === Discovery Loop ===
             discovery_result = None
             if kalman_signal and kalman_signal.kalman_gain > 0.7 and not kalman_signal.is_noise:
                 discovery_result = await self._run_with_model_lock(
                     self.discovery_loop.discover,
-                    mx.array([dp_result.tokens]) if dp_result.tokens else mx.array([[0]]),
+                    mx.array([engine_result.tokens]) if engine_result.tokens else mx.array([[0]]),
                     kalman_signal.error,
                     user_input,
                 )
+                if discovery_result:
+                    logger.info(f"[DISCOVERY] mode={discovery_result.mode.value} q={discovery_result.question}")
 
-            # === STEP 4.5: Amygdala Salience Evaluation ===
+            # === Amygdala Salience ===
             prompt_tokens = self.neural_interface.tokenizer.encode(
                 self.neural_interface._format_prompt(messages)
             )
-            all_tokens = prompt_tokens + dp_result.tokens
+            all_tokens = prompt_tokens + engine_result.tokens
             input_ids = mx.array([all_tokens])
 
             pooled_hidden, rich_embedding = await self._run_with_model_lock(
@@ -567,7 +700,9 @@ class Organism:
                     pooled_hidden, interaction_text
                 )
 
-            # === STEP 4.7: Endocrine System Update (SNV) ===
+            # === Endocrine System Update ===
+            somatic_pain = self.proprioception.get_pain_signal()
+            
             valence = derive_valence(
                 kalman_error=kalman_signal.error if kalman_signal else 0.0,
                 kalman_confidence=kalman_signal.confidence if kalman_signal else 0.5,
@@ -576,64 +711,77 @@ class Organism:
             )
 
             avg_entropy = (
-                sum(dp_result.entropies) / len(dp_result.entropies)
-                if dp_result.entropies else 0.0
+                sum(engine_result.entropies) / len(engine_result.entropies)
+                if engine_result.entropies else 0.0
             )
 
             gradient_pain = (
                 gradient_topology.total_grad_norm / max(self.gradient_sensor.running_grad_average, 1e-6)
                 if gradient_topology else 0.0
             )
+            total_pain = max(gradient_pain, somatic_pain * 2.0)
+
+            logger.info(
+                f"[SIGNALS] valence={valence:.3f} salience={salience:.3f} "
+                f"pain(grad={gradient_pain:.3f} somatic={somatic_pain:.2f} total={total_pain:.3f}) "
+                f"trauma={gradient_topology.is_trauma_spike if gradient_topology else False}"
+            )
 
             self.endocrine.update(
                 salience=salience,
                 valence=valence,
-                gradient_pain=gradient_pain,
+                gradient_pain=total_pain,
                 avg_entropy=avg_entropy,
                 is_trauma=gradient_topology.is_trauma_spike if gradient_topology else False,
             )
+
+            logger.info(
+                f"[ENDOCRINE POST] DA={self.endocrine.dopamine:.3f} CORT={self.endocrine.cortisol:.3f} "
+                f"5HT={self.endocrine.serotonin:.3f} OT={self.endocrine.oxytocin:.3f} | "
+                f"next: temp={self.endocrine.temperature:.3f} thresh={self.endocrine.entropy_threshold:.3f} "
+                f"kl={self.endocrine.kl_penalty_weight:.5f}"
+            )
             
-            # === STEP 4.8: Chrono & User Model Update ===
+            # === Chrono & User Model ===
             if self.chrono:
                 self.chrono.update(avg_entropy, self.endocrine.cortisol)
             
             if self.user_model:
-                # Simplified signal extraction
                 self.user_model.update({})
                 
-            # Calculate Dynamic Gating Threshold (Tau)
-            tau = 1.0
-            if self.user_model:
-                fatigue = 1.0 - self.regulator.state.glucose # Low glucose = high fatigue
-                tau = self.user_model.get_narrative_relevance_tau(
-                    fatigue=fatigue,
-                    curiosity=self.endocrine.dopamine,
-                    trust=self.endocrine.oxytocin
-                )
-
-            # === STEP 5: Memory Consolidation ===
-            _, episode_id, memorability = self.memory_integration.process_generation(
+            # === Memory Consolidation ===
+            # Must hold model lock because process_generation calls
+            # get_embedding() which runs a model forward pass.
+            _, episode_id, memorability = await self._run_with_model_lock(
+                self.memory_integration.process_generation,
                 input_text=user_input,
                 generated_text=response,
-                token_ids=dp_result.tokens,
-                logprobs=dp_result.logprobs,
+                token_ids=engine_result.tokens,
+                logprobs=engine_result.logprobs,
                 salience=salience,
                 gradient_deficit_magnitude=gradient_topology.deficit_magnitude if gradient_topology else 0.0,
                 kalman_confidence=kalman_signal.confidence if kalman_signal else 0.5,
-                dynamic_threshold_tau=tau,
+                dynamic_threshold_tau=engine_result.tau,
                 dopamine=self.endocrine.dopamine,
             )
 
             self.reward_signal.register_generation(episode_id)
             
-            # === STEP 6: Homeostatic Update ===
-            self.regulator.update_with_generation(
-                token_ids=dp_result.tokens,
-                logprobs=dp_result.logprobs,
-                tokens_generated=dp_result.tokens_generated,
+            # === Homeostatic Update ===
+            complexity_n = engine_result.prompt_tokens + engine_result.tokens_generated
+            self.regulator.consume("ssm", engine_result.tokens_generated)
+            transformer_steps = sum(1 for a in engine_result.transformer_active if a)
+            if transformer_steps > 0:
+                self.regulator.consume("transformer", transformer_steps, complexity_n=complexity_n)
+
+            homeo_after = self.regulator.get_status()
+            logger.info(
+                f"[MEMORY] ep={episode_id} memorability={memorability:.3f} total={self.memory_integration.hippocampus.get_episode_count()} | "
+                f"[HOMEO] glucose={homeo_after.get('glucose', 0):.3f} load={homeo_after.get('metabolic_load', 0):.3f} "
+                f"status={homeo_after.get('status', '?')} cost(ssm={engine_result.tokens_generated} xfmr={transformer_steps})"
             )
 
-            # Update metadata in-place (conversation history entry is updated too)
+            # Update metadata
             metadata.update({
                 "gradient_topology": {
                     "deficit_type": gradient_topology.deficit_type if gradient_topology else "none",
@@ -657,6 +805,10 @@ class Organism:
                 "memorability": memorability,
             })
 
+            post_ms = (time.time() - post_start) * 1000.0
+            total_ms = (time.time() - interaction_start) * 1000.0 if interaction_start > 0 else 0
+            logger.info(f"{'='*40} #{turn_number} DONE post={post_ms:.0f}ms total={total_ms:.0f}ms {'='*40}")
+
             if callback:
                 await callback(metadata)
 
@@ -668,7 +820,6 @@ class Organism:
         logger.info("Homeostasis monitor started")
         try:
             while not self._stop_event.is_set():
-                # Metabolic checks handled by regulator/shadow thread
                 try:
                     await asyncio.wait_for(self._stop_event.wait(), timeout=10.0)
                     break
@@ -681,21 +832,41 @@ class Organism:
     async def apply_feedback(self, rating: float) -> bool:
         """Apply feedback to the last response."""
         await self.await_post_processing()
-        # Route feedback through the endocrine system
         if self.endocrine:
             self.endocrine.apply_user_feedback(rating)
         if self.reward_signal:
             return self.reward_signal.apply_feedback(rating)
         return False
+    
+    async def daydream(self):
+        """
+        Trigger daydreaming (counterfactual optimization).
+        Only available in Abundance mode.
+        """
+        if self.regulator.is_abundant:
+            logger.info("Daydreaming triggered (Abundance Mode)")
+            # In a real impl, this would generate counterfactuals
+            # For now, we trigger a dream cycle in the shadow thread
+            if self.shadow_thread:
+                await self.shadow_thread._process_dreaming()
+
+    async def force_sleep(self):
+        """Force a sleep cycle (legacy support)."""
+        # Mark IV doesn't sleep, but we can trigger a heavy consolidation cycle
+        logger.info("Force sleep requested - triggering heavy consolidation")
+        if self.shadow_thread:
+            await self.shadow_thread._process_replay()
+            await self.shadow_thread._process_dreaming()
+        return {"status": "consolidated"}
 
     def new_conversation(self):
         """Start a new conversation."""
         self.conversation_history.clear()
         if self.fast_weight_updater:
             self.fast_weight_updater.on_new_conversation()
-        if self.dual_process_engine:
-            self.dual_process_engine.entropy_monitor.reset()
-            self.dual_process_engine.system2.clear_context_buffer()
+        if self.hybrid_engine:
+            self.hybrid_engine.entropy_monitor.reset()
+            self.hybrid_engine.transformer_stream.clear_context_buffer()
         if self.endocrine:
             self.endocrine.on_new_conversation()
         logger.info("New conversation started")
@@ -708,9 +879,17 @@ class Organism:
         
         status = self.regulator.get_status()
         parts.append(
-            f"\n[Internal State: {status['status']} | "
-            f"Glucose: {status['glucose']:.2f}]"
+            f"\n[Internal State: {status.get('status', 'NORMAL')} | "
+            f"Glucose: {status.get('glucose', 1.0):.2f}]"
         )
+        
+        # Proprioception
+        if self.proprioception:
+            p = self.proprioception.get_status()
+            parts.append(
+                f"\n[Somatic State: SSM={p['ssm_saturation_feeling']}, "
+                f"Transformer={p['transformer_latency_feeling']}]"
+            )
         
         # Endocrine mood context
         if self.endocrine:
@@ -737,7 +916,11 @@ class Organism:
         return {
             "state": self.state.to_dict(),
             "homeostasis": self.regulator.get_status() if self.regulator else {},
-            "dual_process": self.dual_process_engine.get_stats() if self.dual_process_engine else {},
+            "hybrid_engine": self.hybrid_engine.get_stats() if self.hybrid_engine else {},
+            "ssm": {
+                "state_manager": self.ssm_state_manager.get_stats() if self.ssm_state_manager else {},
+                "proprioception": self.proprioception.get_status() if self.proprioception else {},
+            },
             "sensation": {
                 "gradient_sensor": self.gradient_sensor.get_stats() if self.gradient_sensor else {},
                 "kalman_damper": self.kalman_damper.get_stats() if self.kalman_damper else {},

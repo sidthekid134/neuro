@@ -14,6 +14,7 @@ export interface HomeostasisStatus {
   glucose: number;
   recent_perplexity: number;
   token_count: number;
+  daydreaming: boolean; // Mark IV
 }
 
 export interface EndocrineStatus {
@@ -29,6 +30,8 @@ export interface EndocrineStatus {
   base_temperature: number;
   base_entropy_threshold: number;
   base_kl_penalty: number;
+  ssm_gate_modifier: number; // Mark IV
+  identity_permeability: number; // Mark IV
 }
 
 export interface EntropyMonitorStatus {
@@ -43,10 +46,31 @@ export interface GatingStatus {
   total_activations: number;
   system2_generations: number;
   system1_generations: number;
+  total_cost: number; // Mark IV
 }
 
-export interface DualProcessStatus {
+export interface SSMStateManagerStatus {
+  saturation: number;
+  gate_openness: number;
+  state_dim: number;
+}
+
+export interface ProprioceptionStatus {
+  ssm_saturation_feeling: 'normal' | 'overwhelmed';
+  transformer_latency_feeling: 'normal' | 'groggy';
+  transformer_latency_ms: number;
+  ssm_saturation: number;
+}
+
+export interface SSMStatus {
+  state_manager: SSMStateManagerStatus;
+  proprioception: ProprioceptionStatus;
+}
+
+export interface HybridEngineStatus {
   entropy_monitor: EntropyMonitorStatus;
+  ssm_stream: any; // Stats from SSM stream
+  transformer_stream: any; // Stats from Transformer stream
   gating: GatingStatus;
 }
 
@@ -103,8 +127,9 @@ export interface TTTStatus {
 
 export interface ShadowThreadStatus {
   running: boolean;
-  total_replays: number;
-  total_updates: number;
+  triad_updates: number; // Mark IV
+  denoising_events: number; // Mark IV
+  projector_loss: number; // Mark IV
   dreams_generated: number;
   traumas_healed: number;
 }
@@ -130,7 +155,8 @@ export interface SystemStatus {
   state: OrganismState;
   homeostasis: HomeostasisStatus;
   endocrine: EndocrineStatus;
-  dual_process: DualProcessStatus;
+  hybrid_engine: HybridEngineStatus; // Replaces dual_process
+  ssm: SSMStatus; // Mark IV
   sensation: SensationStatus;
   ego: EgoStatus;
   trauma: TraumaStatus;
@@ -138,6 +164,8 @@ export interface SystemStatus {
   plasticity: PlasticityStatus;
   user_model: UserModelStatus;
   chrono: ChronoStatus;
+  // Legacy support for older panels if needed
+  dual_process?: HybridEngineStatus; 
 }
 
 // ─── Interaction Types ──────────────────────────────────────────────────────
@@ -163,8 +191,12 @@ export interface InteractionMetadata {
   response: string;
   tokens_generated: number;
   avg_alpha: number;
-  system2_activations: number;
+  transformer_activations: number; // Replaces system2_activations
   avg_entropy: number;
+  tau: number; // Mark IV
+  thought_vectors_used: number; // Mark IV
+  ssm_saturation: number; // Mark IV
+  proprioception: ProprioceptionStatus; // Mark IV
   gradient_topology: GradientTopology;
   kalman: KalmanResult;
   discovery: DiscoveryResult;
@@ -174,6 +206,8 @@ export interface InteractionMetadata {
   episode_id: string;
   salience: number;
   memorability: number;
+  // Legacy support
+  system2_activations?: number;
 }
 
 // ─── Message Types ──────────────────────────────────────────────────────────

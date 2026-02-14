@@ -1,13 +1,13 @@
 """
-Gating Mechanism - Logit Mixing (Section 2.3)
+Gating Mechanism - Logit Mixing (Section 2.3) - Mark IV Architecture.
 
-The final output is a weighted sum of the habitual and reflective streams,
-controlled by a dynamic gating scalar alpha (the "Thalamus Proxy").
+The final output is a weighted sum of the SSM Stream (System 1) and 
+Transformer Stream (System 2), controlled by a dynamic gating scalar alpha.
 
-If alpha -> 0: The model acts on habit (System 1).
-If alpha -> 1: The Inner Monologue overrides the habit (System 2).
+If alpha -> 0: The model acts on SSM habit (System 1).
+If alpha -> 1: The Transformer overrides the habit (System 2).
 
-Alpha is derived dynamically from the Entropy Monitor.
+Alpha is derived dynamically from the Entropy Monitor (Entropy + Dopamine).
 """
 
 import logging
@@ -20,32 +20,34 @@ logger = logging.getLogger(__name__)
 
 class GatingMechanism:
     """
-    Implements logit mixing between System 1 and System 2.
+    Implements logit mixing between SSM Stream and Transformer Stream.
     
-    final_logits = (1 - alpha) * system1_logits + alpha * system2_logits
+    final_logits = (1 - alpha) * ssm_logits + alpha * transformer_logits
     
-    When alpha is near 0, the output is purely habitual.
-    When alpha is near 1, the reflective stream dominates.
+    Also tracks computational costs for metabolic budgeting.
     """
     
     def __init__(self):
         self._mix_count = 0
-        self._system2_activations = 0
+        self._transformer_activations = 0
         self._total_alpha_sum = 0.0
+        
+        # Cost tracking (Metabolic Units)
+        self._total_cost = 0.0
         
         logger.info("GatingMechanism (Logit Mixer) initialized")
     
     def mix(self, 
-            system1_logits: mx.array, 
-            system2_logits: Optional[mx.array], 
+            ssm_logits: mx.array, 
+            transformer_logits: Optional[mx.array], 
             alpha: float) -> mx.array:
         """
-        Mix System 1 and System 2 logits based on alpha.
+        Mix SSM and Transformer logits based on alpha.
         
         Args:
-            system1_logits: Habitual logits [vocab_size]
-            system2_logits: Reflective logits [vocab_size] or None if System 2 inactive
-            alpha: Gating value [0, 1] from the Entropy Monitor
+            ssm_logits: Habitual logits [vocab_size]
+            transformer_logits: Reflective logits [vocab_size] or None
+            alpha: Gating value [0, 1]
             
         Returns:
             Mixed logits [vocab_size]
@@ -53,15 +55,23 @@ class GatingMechanism:
         self._mix_count += 1
         self._total_alpha_sum += alpha
         
-        # If System 2 wasn't activated or alpha is negligible, just use System 1
-        if system2_logits is None or alpha < 0.01:
-            return system1_logits
+        # Calculate cost for this step
+        # SSM = 1 unit
+        # Transformer = 10 units (simplified base cost, N^2 handled in metabolism)
+        step_cost = 1.0
         
-        self._system2_activations += 1
+        # If Transformer wasn't activated or alpha is negligible, just use SSM
+        if transformer_logits is None or alpha < 0.01:
+            self._total_cost += step_cost
+            return ssm_logits
         
-        # Weighted sum: final = (1 - alpha) * S1 + alpha * S2
+        self._transformer_activations += 1
+        step_cost += 10.0
+        self._total_cost += step_cost
+        
+        # Weighted sum: final = (1 - alpha) * SSM + alpha * Transformer
         alpha_mx = mx.array(alpha)
-        mixed = (1.0 - alpha_mx) * system1_logits + alpha_mx * system2_logits
+        mixed = (1.0 - alpha_mx) * ssm_logits + alpha_mx * transformer_logits
         
         return mixed
     
@@ -69,7 +79,10 @@ class GatingMechanism:
         avg_alpha = self._total_alpha_sum / self._mix_count if self._mix_count > 0 else 0.0
         return {
             "mix_count": self._mix_count,
-            "system2_activations": self._system2_activations,
-            "system2_activation_rate": self._system2_activations / self._mix_count if self._mix_count > 0 else 0.0,
+            "system2_activations": self._transformer_activations,  # Keep key for compatibility
+            "system2_activation_rate": self._transformer_activations / self._mix_count if self._mix_count > 0 else 0.0,
             "average_alpha": avg_alpha,
+            "total_cost": self._total_cost,
+            "system1_generations": self._mix_count - self._transformer_activations,
+            "system2_generations": self._transformer_activations
         }

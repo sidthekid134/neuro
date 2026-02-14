@@ -16,8 +16,8 @@ export function PlasticityPanel({ plasticity }: PlasticityPanelProps) {
   const totalUpdates = ttt?.total_updates ?? 0;
   
   const shadowRunning = shadow?.running ?? false;
-  const shadowReplays = shadow?.total_replays ?? 0;
-  const shadowUpdates = shadow?.total_updates ?? 0;
+  const shadowReplays = shadow?.denoising_events ?? 0;
+  const shadowUpdates = shadow?.triad_updates ?? 0;
   const dreams = shadow?.dreams_generated ?? 0;
 
   return (

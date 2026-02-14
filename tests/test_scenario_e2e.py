@@ -1,16 +1,16 @@
 """
-E2E Scenario Tests — Automated Living Model Cognitive Arc (Mark III)
+E2E Scenario Tests — Automated Living Model Cognitive Arc (Mark IV)
 
 Translates the manual test case from docs/test-case.md into automated,
 repeatable assertions that verify the full subsystem interaction chain.
 
 Strategy:
-- Mock at the model boundary (DualProcessEngine.generate, GradientSensor.sense,
+- Mock at the model boundary (HybridEngine.generate, GradientSensor.sense,
   memory storage, salience evaluation)
 - Keep all subsystem logic REAL (KalmanDamper, EndocrineSystem, HomeostaticRegulator,
   GradientInterpreter, derive_valence, etc.)
 - Feed controlled signals (entropy, gradients, salience) that simulate easy/hard prompts
-- Assert on measurable output values (alpha, S2 count, K gain, dopamine, pressure, etc.)
+- Assert on measurable output values (alpha, Transformer count, K gain, dopamine, pressure, etc.)
 """
 
 import pytest
@@ -20,7 +20,7 @@ import time
 from unittest.mock import MagicMock, patch
 
 # conftest.py mocks all MLX modules, so these imports work without hardware
-from src.dual_process.engine import DualProcessResult
+from src.dual_process.hybrid_engine import HybridEngineResult
 from src.dual_process.entropy_monitor import EntropyMonitor
 from src.dual_process.gating import GatingMechanism
 from src.sensation.kalman_damper import KalmanDamper
@@ -53,30 +53,30 @@ def make_logprobs(tokens, neg_logprob):
 
 
 def make_easy_dp_result():
-    """Simulate DualProcessResult from an easy prompt."""
+    """Simulate HybridEngineResult from an easy prompt."""
     tokens = list(range(100, 120))  # 20 tokens
-    return DualProcessResult(
+    return HybridEngineResult(
         text="The sky is blue due to Rayleigh scattering of sunlight.",
         tokens=tokens,
         logprobs=make_logprobs(tokens, neg_logprob=0.3),
         alphas=[0.05] * 20,
         entropies=[0.5] * 20,
-        system2_active=[False] * 20,
+        transformer_active=[False] * 20,
         tokens_generated=20,
         prompt_tokens=50,
     )
 
 
 def make_hard_dp_result():
-    """Simulate DualProcessResult from a hard prompt."""
+    """Simulate HybridEngineResult from a hard prompt."""
     tokens = list(range(200, 280))  # 80 tokens
-    return DualProcessResult(
+    return HybridEngineResult(
         text="The Riemann sphere is a one-point compactification...",
         tokens=tokens,
         logprobs=make_logprobs(tokens, neg_logprob=2.5),
         alphas=[0.7] * 80,
         entropies=[3.5] * 80,
-        system2_active=([True, True, False, True] * 20),
+        transformer_active=([True, True, False, True] * 20),
         tokens_generated=80,
         prompt_tokens=100,
     )
@@ -168,7 +168,7 @@ class TestStep2EasyPrompt:
 
     def test_no_system2_on_easy_prompt(self):
         dp = make_easy_dp_result()
-        s2_count = sum(1 for a in dp.system2_active if a)
+        s2_count = sum(1 for a in dp.transformer_active if a)
         assert s2_count == 0
 
     def test_positive_valence_on_easy_prompt(self):
@@ -194,7 +194,7 @@ class TestStep3HardPrompt:
 
     def test_system2_activations_on_hard_prompt(self):
         dp = make_hard_dp_result()
-        s2_count = sum(1 for a in dp.system2_active if a)
+        s2_count = sum(1 for a in dp.transformer_active if a)
         assert s2_count > 0
 
     def test_factual_deficit_detected(self, interpreter):
@@ -264,6 +264,7 @@ class TestShadowThreadIntegration:
             trauma_handler=MagicMock(),
             forgetting_manager=MagicMock(),
             regulator=regulator,
+            ssm_state_manager=MagicMock(),
             interval_seconds=0.01
         )
         

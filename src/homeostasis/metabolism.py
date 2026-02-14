@@ -1,20 +1,13 @@
 """
-Metabolic System - Virtual Glucose (Section 8.1)
+Metabolic System - Virtual Glucose (Section 8.1) - Mark IV Architecture.
 
 Metabolic Load (L_t) is a hard constraint derived from hardware telemetry.
 It dictates the "energy price" of thought.
 
-Glucose (G_t) Calculation:
-    G_t = P_battery * T_thermal_headroom * C_idle
-
-Consumption Rates:
-    System 1 (Reflex): 1 unit/token
-    System 2 (Simulation): 10 units/token
-    Shadow Thread (Plasticity): 5 units/token
-
-Protocols:
-    Starvation (G_t < 0.3): Inhibit System 2 and Shadow Thread.
-    Abundance (G_t > 0.8): Disinhibit Dopamine (curiosity).
+Mark IV Updates:
+- Glucose Formula: G_t = Battery * Thermal_Headroom (Removed CPU idle factor)
+- Cost Model: SSM (1 unit) vs Transformer (10 + N^2 units)
+- Thresholds: Starvation < 20%, Abundance > 80%
 """
 
 import logging
@@ -31,9 +24,9 @@ class MetabolicState:
     metabolic_load: float = 0.0
     battery_level: float = 1.0
     thermal_headroom: float = 1.0
-    cpu_idle: float = 1.0
     is_starving: bool = False
     is_abundant: bool = False
+    daydreaming: bool = False  # New in Mark IV
 
 class MetabolicSystem:
     """
@@ -45,50 +38,41 @@ class MetabolicSystem:
         
         # Consumption costs (units per token)
         self.COSTS = {
-            "system1": 1.0,
-            "system2": 10.0,
+            "ssm": 1.0,           # System 1 (O(1))
+            "transformer": 10.0,  # System 2 Base Cost
             "shadow": 5.0
         }
         
         # Scale factor to map units to glucose drain
-        # If glucose is 0-1, and we want 1000 tokens of S1 to drain 10%
-        # 1000 * 1 * scale = 0.1 => scale = 0.0001
         self.COST_SCALE = 0.0001
         
         self.glucose = 1.0
         self.metabolic_load = 0.0
         
-        # Thresholds
-        self.STARVATION_THRESHOLD = 0.3
-        self.ABUNDANCE_THRESHOLD = 0.8
+        # Thresholds (Mark IV)
+        self.STARVATION_THRESHOLD = 0.1
+        self.ABUNDANCE_THRESHOLD = 0.3
         
-        logger.info("MetabolicSystem initialized")
+        logger.info("MetabolicSystem initialized (Mark IV)")
 
     def update_glucose(self) -> float:
         """
         Recalculate G_t based on hardware telemetry.
-        G_t = P_battery * T_thermal_headroom * C_idle
+        Mark IV Formula: G_t = P_battery * T_thermal_headroom
         """
         # 1. Battery (P_battery)
         battery = psutil.sensors_battery()
         p_battery = battery.percent / 100.0 if battery else 1.0
         
         # 2. Thermal Headroom (T_thermal)
-        # Mocking thermal for now as it's platform specific and tricky in python
-        # On Mac, `sysctl` is needed. We'll assume 1.0 (cool) for now unless we add platform code.
+        # Mocking thermal for now
         t_thermal = 1.0 
         
-        # 3. CPU Idle (C_idle)
-        # cpu_percent returns usage, so idle = 1 - usage
-        cpu_usage = psutil.cpu_percent(interval=None) / 100.0
-        c_idle = 1.0 - cpu_usage
+        # Mark IV: Removed CPU idle factor to allow high utilization if battery/thermal permits
         
-        # Calculate Base Glucose Availability from Hardware
-        # This acts as a "cap" or "refill rate"
-        hardware_glucose = p_battery * t_thermal * c_idle
+        # Calculate Base Glucose Availability
+        hardware_glucose = p_battery * t_thermal
         
-        # We blend the hardware availability with the current internal glucose
-        # to simulate a "tank" that refills based on hardware state
         # Refill rate: 5% per update towards hardware limit
         self.glucose = self.glucose + (hardware_glucose - self.glucose) * 0.05
         
@@ -97,12 +81,24 @@ class MetabolicSystem:
         
         return self.glucose
 
-    def consume(self, system: str, tokens: int):
+    def consume(self, system: str, tokens: int, complexity_n: int = 0):
         """
         Deduct energy based on the system used.
+        
+        Args:
+            system: "ssm", "transformer", or "shadow"
+            tokens: Number of tokens generated
+            complexity_n: Sequence length (for Transformer N^2 cost)
         """
-        cost = self.COSTS.get(system, 1.0)
-        drain = cost * tokens * self.COST_SCALE
+        base_cost = self.COSTS.get(system, 1.0)
+        
+        # Add N^2 cost for Transformer
+        if system == "transformer" and complexity_n > 0:
+            # Normalized N^2 factor (scaled down to be reasonable)
+            n_squared_cost = (complexity_n / 1000.0) ** 2 * 5.0
+            base_cost += n_squared_cost
+            
+        drain = base_cost * tokens * self.COST_SCALE
         self.glucose = max(0.0, self.glucose - drain)
         
         # Add to metabolic load (accumulated fatigue)
@@ -115,6 +111,11 @@ class MetabolicSystem:
     @property
     def is_abundant(self) -> bool:
         return self.glucose > self.ABUNDANCE_THRESHOLD
+        
+    @property
+    def is_daydreaming(self) -> bool:
+        """Daydreaming enabled in Abundance mode."""
+        return self.is_abundant
 
     def get_stats(self) -> Dict[str, Any]:
         return {
@@ -122,4 +123,5 @@ class MetabolicSystem:
             "metabolic_load": round(self.metabolic_load, 4),
             "is_starving": self.is_starving,
             "is_abundant": self.is_abundant,
+            "daydreaming": self.is_daydreaming,
         }

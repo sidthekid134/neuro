@@ -141,7 +141,10 @@ class DreamEngine:
         
         Uses slightly higher temperature for creative variation.
         """
-        messages = [{"role": "user", "content": user_prompt}]
+        messages = [
+            {"role": "system", "content": self.config.SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ]
         
         try:
             # Generate with the neural interface

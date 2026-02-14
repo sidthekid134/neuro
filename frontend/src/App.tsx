@@ -3,15 +3,13 @@ import { Header } from './components/Header';
 import { Chat } from './components/Chat';
 import { HomeostasisPanel } from './components/panels/HomeostasisPanel';
 import { EndocrinePanel } from './components/panels/EndocrinePanel';
-import { DualProcessPanel } from './components/panels/DualProcessPanel';
+import { HybridEnginePanel } from './components/panels/HybridEnginePanel';
 import { SensationPanel } from './components/panels/SensationPanel';
 import { EgoTraumaPanel } from './components/panels/EgoTraumaPanel';
 import { PlasticityPanel } from './components/panels/PlasticityPanel';
-import { ContextInfoPanel } from './components/panels/ContextInfoPanel';
 import { ModelInfoPanel } from './components/panels/ModelInfoPanel';
 import { ShadowThreadPanel } from './components/panels/ShadowThreadPanel';
 import { MetabolismPanel } from './components/panels/MetabolismPanel';
-import { CognitivePanel } from './components/panels/CognitivePanel';
 
 function App() {
   const {
@@ -30,7 +28,7 @@ function App() {
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[var(--text-dim)] text-sm">Connecting to Neuro Living Model...</p>
+          <p className="text-[var(--text-dim)] text-sm">Connecting to Neuro Mark IV...</p>
         </div>
       </div>
     );
@@ -43,18 +41,19 @@ function App() {
       <main className="flex-1 flex gap-4 p-4 min-h-0 overflow-hidden">
         {/* Left Sidebar: Core Systems */}
         <aside className="w-[340px] flex-shrink-0 flex flex-col gap-4 overflow-y-auto pr-1 custom-scrollbar">
-          <HomeostasisPanel 
-            homeostasis={status.homeostasis} 
-            state={status.state} 
+          <HybridEnginePanel 
+            hybridEngine={status.hybrid_engine} 
+            ssm={status.ssm}
           />
           
           <MetabolismPanel homeostasis={status.homeostasis} />
 
           <EndocrinePanel endocrine={status.endocrine} />
           
-          <DualProcessPanel dualProcess={status.dual_process} />
-
-          <CognitivePanel userModel={status.user_model} chrono={status.chrono} />
+          <HomeostasisPanel 
+            homeostasis={status.homeostasis} 
+            state={status.state} 
+          />
         </aside>
 
         {/* Center: Chat */}
@@ -71,12 +70,7 @@ function App() {
 
         {/* Right Sidebar: Sensing & Learning */}
         <aside className="w-[340px] flex-shrink-0 flex flex-col gap-4 overflow-y-auto pl-1 custom-scrollbar">
-          <ContextInfoPanel
-            memory={status.memory}
-            homeostasis={status.homeostasis}
-            messageCount={messages.filter(m => m.role !== 'system').length}
-            totalTokens={totalTokens}
-          />
+          <ShadowThreadPanel shadow={status.plasticity.shadow} />
           
           <SensationPanel 
             sensation={status.sensation} 
@@ -90,8 +84,6 @@ function App() {
           />
           
           <PlasticityPanel plasticity={status.plasticity} />
-          
-          <ShadowThreadPanel shadow={status.plasticity.shadow} />
           
           <ModelInfoPanel status={status} />
         </aside>

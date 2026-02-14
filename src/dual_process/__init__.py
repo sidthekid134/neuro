@@ -1,23 +1,24 @@
 """
-Dual-Process Cognitive Architecture (Section 2)
+Hybrid SSM-Transformer Architecture (Mark IV).
 
-Implements the Gated Superposition architecture that mediates between:
-- System 1 (Habitual): Rapid, low-cost token generation from frozen weights
-- System 2 (Reflective): Inner Monologue that critiques and steers output
+Implements the Hybrid Global Workspace that mediates between:
+- SSM Stream (System 1): Continuous, O(1) inference via recurrent state.
+- Transformer Stream (System 2): Reflective, O(N^2) reasoning on demand.
 
-The gating mechanism (alpha) is derived from real-time entropy monitoring.
+The gating mechanism (alpha) is derived from real-time entropy and dopamine monitoring.
 """
 
 from src.dual_process.entropy_monitor import EntropyMonitor
-from src.dual_process.system1 import System1
-from src.dual_process.system2 import System2
+from src.dual_process.ssm_stream import SSMStream
+from src.dual_process.transformer_stream import TransformerStream
 from src.dual_process.gating import GatingMechanism
-from src.dual_process.engine import DualProcessEngine
+from src.dual_process.hybrid_engine import HybridEngine, HybridEngineResult
 
 __all__ = [
     "EntropyMonitor",
-    "System1",
-    "System2",
+    "SSMStream",
+    "TransformerStream",
     "GatingMechanism",
-    "DualProcessEngine",
+    "HybridEngine",
+    "HybridEngineResult",
 ]

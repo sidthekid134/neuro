@@ -54,10 +54,6 @@ class AllostasisController:
         """
         if predicted_load > 0.5:
             logger.info(f"Allostasis: High load predicted ({predicted_load:.2f}). Allocating glucose.")
-            # Proactively "spend" or "reserve" glucose? 
-            # Or perhaps just ensure we aren't in starvation mode?
-            # In Mark III, we might spin up P-Cores (not applicable here directly)
-            # or suppress playfulness (lower temperature).
             pass
 
 
@@ -85,6 +81,9 @@ class HomeostaticRegulator:
         """
         Updates homeostatic state based on a generation step.
         Uses real token IDs and logprobs from stream_generate.
+        
+        Note: Energy consumption is now handled explicitly via consume()
+        to support granular SSM/Transformer attribution.
         """
         # 1. Calculate Perplexity from real data
         perplexity = self.perplexity_calc.calculate_perplexity(token_ids, logprobs)
@@ -96,9 +95,8 @@ class HomeostaticRegulator:
         )
         self.state.token_count += tokens_generated
         
-        # 3. Update Glucose via Metabolic System
+        # 3. Update Glucose via Metabolic System (refill only)
         self.metabolism.update_glucose()
-        self.metabolism.consume("system2", tokens_generated) # Assuming generation is S2-heavy or mix
         self.state.glucose = self.metabolism.glucose
         
         # 4. Evaluate Status
@@ -130,7 +128,7 @@ class HomeostaticRegulator:
         
         # 3. Update Glucose
         self.metabolism.update_glucose()
-        self.metabolism.consume("system1", tokens_processed) # Observation is cheap
+        self.metabolism.consume("ssm", tokens_processed) # Observation is cheap (SSM)
         self.state.glucose = self.metabolism.glucose
         
         # 4. Evaluate Status
@@ -138,6 +136,21 @@ class HomeostaticRegulator:
         
         return self.state
     
+    def consume(self, system: str, tokens: int, complexity_n: int = 0):
+        """Delegate consumption to metabolic system."""
+        self.metabolism.consume(system, tokens, complexity_n)
+        self.state.glucose = self.metabolism.glucose
+        # Re-evaluate status after consumption
+        self.state.status = self.status_eval.evaluate_status(self.state.glucose)
+
+    @property
+    def is_starving(self) -> bool:
+        return self.metabolism.is_starving
+
+    @property
+    def is_abundant(self) -> bool:
+        return self.metabolism.is_abundant
+
     def predict_and_allocate(self, context: str):
         """
         Run allostatic prediction and allocation.
@@ -159,4 +172,5 @@ class HomeostaticRegulator:
             "status": self.state.status.value,
             "token_count": self.state.token_count,
             "recent_perplexity": self.get_recent_perplexity(),
+            "daydreaming": self.metabolism.is_daydreaming,
         }
