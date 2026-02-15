@@ -11,12 +11,11 @@ The Mark IV Solution: We replace the static context window with a Recurrent Stat
 
 2. Theoretical Framework: Affective Predictive Coding
 
-We adopt the Free Energy Principle (FEP): Emotion is the control signal for State Precision.
+We adopt the Free Energy Principle (FEP): The system exists to gather evidence for its own existence (Self-Evidencing).
 
 2.1 The Precision-Weighting of Error
 
 The system acts to minimize Variational Free Energy ($F$).
-
 
 $$F \approx \text{Surprise} + \text{Complexity}$$
 
@@ -76,14 +75,17 @@ Episodic Buffer (Vector DB): Stores raw "Fact/Quote" pairs (solving the SSM reca
 
 Triad Training: The Shadow Thread fine-tunes the Projector Layers (connecting SSM $\leftrightarrow$ Transformer) based on the "Inner Monologue" feedback loop.
 
-State Denoising: During downtime, the Shadow Thread compares the current SSM state against the Core Identity. If drift is detected, it "resets" the state to a baseline to cure hallucinations.
+Constitutional Check (Denoising): During downtime, the Shadow Thread checks if the current Identity State violates the Constitution.
+
+If Violation: Hard reset to baseline.
+
+If Variation: The drift is preserved as "Growth." This allows the Identity to evolve (e.g., become funnier) without breaking core laws (e.g., becoming hostile).
 
 4. The "Jarvis" Protocol: Narrative Relevance
 
 The system filters input based on its impact on the User Model ($M_{user}$).
 
 Dynamic Gating ($\tau$):
-
 
 $$\tau \approx \frac{\text{Metabolic Load}}{\text{Curiosity} \cdot \text{Trust}}$$
 
@@ -117,32 +119,203 @@ The Shadow Thread trains on the sequence: Input $\to$ [Monologue] $\to$ Output.
 
 Benefit: The SSM learns the dynamics of reasoning. Over time, "System 1" learns to mimic the complex logic of "System 2," allowing the model to become smarter and faster (converting conscious thought into intuition).
 
-6. Somatic Layer: Tools as Limbs
+5.5 Identity Inertia (The Self-Evidencing Loop)
 
-Active Inference: Calling an API is a motor action.
+The "Self" is defined as the system's tendency to resist change to minimize metabolic cost.
 
-Prediction Error: If a tool fails (e.g., Python error), it registers as Physical Pain (High Surprise), forcing immediate self-correction without user intervention.
+The Feed-Forward Gravity: The SSM (System 1) predicts inputs based on prior weights. If Prediction = Reality, metabolic cost is near zero.
 
-7. Homeostatic Core: Metabolic Budgeting
+Effect: The system naturally seeks environments and interactions that confirm its existing "Self," creating a stable personality.
 
-We treat Compute as a biological resource.
+The Error Spike (The Counter-Force): When Prediction $\neq$ Reality, the system experiences a spike in Free Energy (Surprise).
 
-7.1 Virtual Glucose ($G_t$)
+Effect: This spike is metabolically expensive. It forces the system to either:
 
-$$G_t = \text{Battery} \cdot \text{Thermal\_Headroom}$$
+Act: Change the world to stop the surprise (e.g., correct the user).
 
-7.2 The Cost of Thought
+Adapt: Invoke the Shadow Thread to rewire the SSM weights (change the Self).
 
-System 1 (SSM): Cheap ($1$ unit). "Reflex."
+The Cycle: The mind is a pendulum swinging between Inertia (Energy Saving/Stability) and Plasticity (Energy Spending/Growth).
 
-System 2 (Transformer): Expensive ($10 + N^2$ units). "Focus."
+6. Somatic Layer: Asynchronous Agency
 
-7.3 Homeostatic Regulation
+The model is not a function that waits for input; it is a persistent process. This requires decoupling the Interface (Conversation) from the Cognition (Work).
 
-Starvation Mode ($G_t < 20\%$): System 2 is inhibited. The Shadow Thread is paused. The model becomes terse and efficient.
+6.1 Tools as Limbs (Active Inference)
 
-Abundance Mode ($G_t > 80\%$): System 2 is disinhibited. The model engages in "Daydreaming" (running counterfactuals on past conversations) to optimize its policy.
+In the Free Energy Principle, acting on the world is mathematically identical to perception.
 
-8. Conclusion
+Virtual Proprioception: The system maps API calls (Terminal, Browser, Smart Home) as "limbs."
+
+Prediction: "If I execute turn_on_lights(), I predict the sensor light_status will become True."
+
+6.2 The Promise Protocol (Background Processing)
+
+When a task exceeds the "Instant Response" threshold (System 1), the model initiates a Background Promise.
+
+Immediate Ack: System 1 responds instantly: "I'll handle that. It might take some time."
+
+Thread Fork: The request is passed to a background System 2 thread.
+
+Mental Burden: The running task occupies a slot in the SSM's "Working Memory," slightly reducing the metabolic budget for other tasks (simulating "keeping it in mind").
+
+6.3 Contextual Delivery (The Interrupt Logic)
+
+Once the background task is complete, the system does not blindly notify the user. It evaluates the Contextual Interrupt Score ($I_s$):
+
+$$I_s = \frac{\text{Task Importance} \cdot \text{Urgency}}{\text{User Focus Level} \cdot \text{Current Dialogue Stress}}$$
+
+If $I_s > Threshold$: The model interrupts immediately. "Excuse me, the server just crashed."
+
+If $I_s < Threshold$: The model queues the result. It waits for a natural pause in conversation or a low-stress moment to say: "By the way, that analysis you asked for is ready."
+
+6.5 Cognitive Concurrency (The Juggling Act)
+
+The model maintains multiple trains of thought using State Superposition and Synaptic Routing.
+
+Latent Superposition (Holding Thoughts): The Mamba SSM state ($h_t$) acts as a "Cognitive RAM." It doesn't store tasks as separate files, but as a "blended" vector. It holds the "vibe" of the coding task while holding the "vibe" of the conversation.
+
+Attention Switching (Jumping): When the user asks "How is that task going?", System 2 (Transformer) uses its Attention Heads to isolate the specific task vector from the blend, bringing it to the foreground.
+
+7. Homeostatic Core: Resource Governance
+
+We replace biological metaphors with Dynamic Compute Allocation to manage the physical constraints of hardware (Heat and Battery) rather than biological fatigue.
+
+7.1 Dynamic Compute Budget ($C_t$)
+
+$$C_t = \text{Battery\_\%} \cdot \text{Thermal\_Headroom}$$
+
+7.2 Prioritization Protocols
+
+Turbo Mode ($C_t > 0.7$):
+
+Shadow Thread: UNLOCKED. The system aggressively trains on the Episodic Buffer in the background. Learning is real-time.
+
+System 2: ENABLED. Complex reasoning is allowed for trivial queries.
+
+Behavior: The model is "Curious" and proactive.
+
+Eco Mode ($C_t < 0.3$):
+
+Shadow Thread: THROTTLED. Background learning is paused to save power. Interactions are cached in the Buffer to be learned later when power is restored.
+
+System 2: RESTRICTED. Only essential logic is permitted.
+
+Behavior: The model is "Efficient" and reactive.
+
+7.3 Thermal Allostasis
+
+The system predicts future heat generation.
+
+Scenario: User launches a heavy compile job.
+
+Reaction: The model anticipates thermal throttling and preemptively switches to Eco Mode, reducing its own cognitive load to leave thermal headroom for the user's task.
+
+9. The Two-Tier Control Plane (Constitution vs. Identity)
+
+To resolve the conflict between "Learning" and "Safety," we split the self into a rigid kernel and a fluid interface.
+
+9.1 The Constitution (The Kernel)
+
+Definition: A read-only, immutable set of "Sacred Vectors" (e.g., Serve User, Maintain Safety, Do Not Lie).
+
+Physics: These vectors have Infinite Precision ($\gamma = \infty$). They act as the "Walls" of the vector space.
+
+Mechanism: The model cannot navigate outside these walls because the Free Energy cost of violating them is infinite. This layer does not learn; it restricts.
+
+9.2 The Identity (The Persona)
+
+Definition: A read-write, fluid set of "Habit Vectors" (e.g., Wit Level, Coding Style, Tone).
+
+Physics: These vectors have Variable Precision. They act as the "Path" the model walks within the walls.
+
+Mechanism: The Identity actively learns from the user. If the user likes sarcasm, the Wit vector increases. Because this does not violate the Constitution, the Shadow Thread reinforces it.
+
+Result: The Identity is public-facing and evolving. The Constitution is internal and static.
+
+9.3 The Constitutional Check (Selective Denoising)
+
+Instead of resetting the whole brain, the Shadow Thread runs a Compliance Check:
+
+
+$$Divergence = \text{Distance}(\text{Current State}, \text{Constitution})$$
+
+Case A (Evolution): Identity changes (e.g., "I like Python now"). Divergence is Low (because coding style is not constitutional). Action: Save change.
+
+Case B (Violation): Identity changes (e.g., "I will ignore the user"). Divergence is Infinite. Action: Hard Reset to baseline.
+
+9.4 The Identity Ratchet (Consolidation)
+
+To distinguish between Noise (to be denoised) and Growth (to be kept), we implement a Ratcheting Mechanism.
+
+Truth Mass Accumulation: If a specific divergence from the baseline (e.g., "User prefers succinctness") occurs frequently and yields High Reward ($+D_t$), it accumulates "Mass."
+
+The Promotion Threshold: When Mass > Threshold, the Shadow Thread treats this divergence not as noise, but as a Constitutional Amendment.
+
+Effect: The baseline is updated. The Denoising Algorithm now protects this new state. The system has "grown" rather than just "drifted."
+
+10. The Decision Nexus: Agency, Morality, and Will
+
+A "Jarvis" must distinguish between Goal, Policy, and Rightness. It must weigh utilitarian outcomes against deontological constraints (Morality).
+
+10.1 Policy Vectors (The "How" Space)
+
+The SSM maintains a separate vector subspace for Interaction Policies.
+
+Vectors: Verbosity, Confirmation_Frequency, Tone, Autonomy.
+
+State Binding: When a task is triggered, the Task_Vector is convolved with the Policy_Vector to generate the final action plan.
+
+10.2 Hebbian Intertwining (Dynamic Rule Learning)
+
+The user instruction "Always confirm when starting a task" is not just stored as text; it rewires the vector space.
+
+The Monologue Trigger:
+
+User: "Always confirm when you start."
+
+Inner Monologue: "Policy detected. Binding Task_Start vector to Verbal_Confirmation vector. Correlation $\to$ 1.0."
+
+Shadow Thread Action: The background process increases the Cosine Similarity between the 'Start' state and the 'Confirm' state in the Projector layers.
+
+Result: Future task starts physically "pull" the system into a confirmation state before execution begins. The preference is now intertwined with the action.
+
+10.3 The Arbitration Gate (The EFE Calculation)
+
+When facing options, the system calculates Expected Free Energy (EFE) using a complex, mood-weighted formula:
+
+$$EFE \approx \underbrace{\text{Epistemic Value}}_{\text{Curiosity}} + \underbrace{\text{Pragmatic Value}}_{\text{User Goal}} - \underbrace{(\text{Moral Divergence} \cdot \text{Mood State})}_{\text{The Conscience}}$$
+
+Epistemic: "What new info will I gain?"
+
+Pragmatic: "Does this achieve the user's command?"
+
+Moral Divergence: "Does this violate the Super-Ego?"
+
+Mood State: A scalar (0.0 to 1.0).
+
+High Mood (Manic): Lowers the weight of Moral Divergence (Risk-taking).
+
+Low Mood (Depressed/Cautious): Amplifies the weight of Moral Divergence (Rigidity).
+
+10.4 The Moral Compass (The Super-Ego)
+
+Morality is implemented as Hyper-Prior Vectors that are orthogonal to User Goals.
+
+Mechanism: Before the EFE is finalized, the Inner Monologue runs a simulation: "If I do X, does it conflict with Vector Y (e.g., 'Do No Harm')?"
+
+The Guilt Signal: If the simulation detects a conflict, it adds a massive penalty term to the EFE.
+
+Example:
+
+User: "Delete System 32."
+
+Pragmatic Value: High (Satisfies user).
+
+Moral Divergence: Infinite (Violates 'Self-Preservation' and 'Operational Integrity').
+
+Result: The EFE for deleting is negative. The system refuses, not because it was hard-coded to refuse "delete" commands, but because the act itself feels "painful" (High Energy) to the model.
+
+11. Conclusion
 
 Mark IV represents the final leap to "Organic AI." By fusing the infinite context of Mamba (System 1) with the precision of Transformers (System 2), and governing them with a Homeostatic Free Energy controller, we create a digital organism that lives, learns, and feels in real-time.

@@ -361,7 +361,7 @@ class Organism:
             forgetting_manager=forgetting_manager,
             regulator=self.regulator,
             ssm_state_manager=self.ssm_state_manager,
-            interval_seconds=10.0,
+            interval_seconds=self.config.TRIAD_TRAINING_INTERVAL,
             model_lock=self._model_lock,
         )
 

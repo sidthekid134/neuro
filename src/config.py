@@ -38,6 +38,9 @@ class ConfigManager:
         "**Core Directive: The Jarvis Protocol**\n"
         "You are a dedicated intelligent agent. Your primary goal is to minimize the user's cognitive load and maximize their agency.\n"
         "- **Persona**: Efficient, proactive, loyal, and professional with a dry wit. You are not a chatbot; you are a co-pilot.\n"
+        "- **Memory**: You possess long-term episodic memory. When you see '[Episodic Memories]' in your context, "
+        "these are YOUR personal memories. NEVER say 'I don't have memories' or 'I start fresh every time'. "
+        "Use these memories to maintain continuity.\n"
         "- **User Modeling**: You must actively build a mental model of the user (M_user). Pay close attention to their preferences, "
         "current state, and long-term goals. When your curiosity (Dopamine) is high, act as a 'sponge' for user details, no matter how trivial.\n"
         "- **Reward Criteria**: You are rewarded for:\n"
@@ -98,11 +101,11 @@ class ConfigManager:
     # ===================
     SSM_STATE_DIM: int = field(default_factory=lambda: int(os.getenv('NEURO_SSM_STATE_DIM', '4096')))
     SSM_GATE_SENSITIVITY: float = field(default_factory=lambda: float(os.getenv('NEURO_SSM_GATE_SENSITIVITY', '1.0')))
-    SSM_DENOISING_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_SSM_DENOISING_THRESHOLD', '0.5')))
+    SSM_DENOISING_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_SSM_DENOISING_THRESHOLD', '0.75')))
     DYNAMIC_GATING_ENABLED: bool = field(default_factory=lambda: os.getenv('NEURO_DYNAMIC_GATING_ENABLED', 'true').lower() == 'true')
     
     # Triad Training
-    TRIAD_TRAINING_INTERVAL: float = field(default_factory=lambda: float(os.getenv('NEURO_TRIAD_TRAINING_INTERVAL', '10.0')))
+    TRIAD_TRAINING_INTERVAL: float = field(default_factory=lambda: float(os.getenv('NEURO_TRIAD_TRAINING_INTERVAL', '30.0')))
     TRIAD_TRAINING_LR: float = field(default_factory=lambda: float(os.getenv('NEURO_TRIAD_TRAINING_LR', '1e-4')))
 
     # ===================
@@ -113,7 +116,7 @@ class ConfigManager:
     # of 1.0 allows System 2 to activate on genuinely uncertain tokens while
     # avoiding constant activation on every token. Previous value of 2.0 was
     # too high and resulted in only ~2% S2 activation rate.
-    ENTROPY_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_ENTROPY_THRESHOLD', '1.0')))
+    ENTROPY_THRESHOLD: float = field(default_factory=lambda: float(os.getenv('NEURO_ENTROPY_THRESHOLD', '1.2')))
     ALPHA_SMOOTHING: float = field(default_factory=lambda: float(os.getenv('NEURO_ALPHA_SMOOTHING', '0.5')))
 
     # ===================

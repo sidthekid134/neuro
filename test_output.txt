@@ -1,0 +1,291 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.8, pytest-8.4.2, pluggy-1.6.0 -- /Users/sidmoparthi/.pyenv/versions/3.11.8/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /Users/sidmoparthi/Projects-AI/neuro
+configfile: pytest.ini
+plugins: asyncio-1.1.0, anyio-4.8.0
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... 2026-02-14 16:01:08 - [35msrc.config[0m - [32mINFO[0m - Configuration loaded for environment: testing
+collected 1 item
+
+tests_e2e/test_complex_cognitive_dynamics.py::test_complex_cognitive_dynamics 2026-02-14 16:01:11 - [35masyncio[0m - [36mDEBUG[0m - Using selector: KqueueSelector
+
+-------------------------------- live log setup --------------------------------
+DEBUG    asyncio:selector_events.py:54 Using selector: KqueueSelector
+2026-02-14 16:01:11 - [35masyncio[0m - [36mDEBUG[0m - Using selector: KqueueSelector
+DEBUG    asyncio:selector_events.py:54 Using selector: KqueueSelector
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m - 
+-------------------------------- live log call ---------------------------------
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m -   SETUP
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   SETUP
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m - Cleared test database at /Users/sidmoparthi/Projects-AI/neuro/data/test_e2e_complex
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:45 Cleared test database at /Users/sidmoparthi/Projects-AI/neuro/data/test_e2e_complex
+2026-02-14 16:01:11 - [35me2e.complex[0m - [32mINFO[0m - Reset ConfigManager singleton
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:50 Reset ConfigManager singleton
+2026-02-14 16:01:11 - [35msrc.config[0m - [32mINFO[0m - Configuration loaded for environment: testing
+INFO     src.config:config.py:165 Configuration loaded for environment: testing
+2026-02-14 16:01:11 - [35msrc.core.organism[0m - [32mINFO[0m - Organism starting...
+INFO     src.core.organism:organism.py:146 Organism starting...
+2026-02-14 16:01:11 - [35msrc.core.organism[0m - [32mINFO[0m - Initializing subsystems...
+INFO     src.core.organism:organism.py:194 Initializing subsystems...
+2026-02-14 16:01:11 - [35msrc.neural_interface.core[0m - [32mINFO[0m - Loading model: mlx-community/Llama-3.2-3B-Instruct-4bit
+INFO     src.neural_interface.core:core.py:91 Loading model: mlx-community/Llama-3.2-3B-Instruct-4bit
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 110862.66it/s]
+2026-02-14 16:01:12 - [35msrc.neural_interface.core[0m - [32mINFO[0m - Model loaded successfully.
+INFO     src.neural_interface.core:core.py:94 Model loaded successfully.
+2026-02-14 16:01:12 - [35msrc.ssm.state_manager[0m - [32mINFO[0m - SSM State initialized with core identity
+INFO     src.ssm.state_manager:state_manager.py:53 SSM State initialized with core identity
+2026-02-14 16:01:12 - [35msrc.dual_process.ssm_stream[0m - [32mINFO[0m - System 1 (SSM Stream) initialized
+INFO     src.dual_process.ssm_stream:ssm_stream.py:47 System 1 (SSM Stream) initialized
+2026-02-14 16:01:12 - [35msrc.dual_process.transformer_stream[0m - [32mINFO[0m - System 2 (Transformer Stream) initialized
+INFO     src.dual_process.transformer_stream:transformer_stream.py:50 System 2 (Transformer Stream) initialized
+2026-02-14 16:01:12 - [35msrc.dual_process.entropy_monitor[0m - [32mINFO[0m - EntropyMonitor initialized (threshold=1.2, smoothing=0.5)
+INFO     src.dual_process.entropy_monitor:entropy_monitor.py:59 EntropyMonitor initialized (threshold=1.2, smoothing=0.5)
+2026-02-14 16:01:12 - [35msrc.dual_process.gating[0m - [32mINFO[0m - GatingMechanism (Logit Mixer) initialized
+INFO     src.dual_process.gating:gating.py:38 GatingMechanism (Logit Mixer) initialized
+2026-02-14 16:01:12 - [35msrc.dual_process.hybrid_engine[0m - [32mINFO[0m - HybridEngine initialized (entropy_threshold=1.2)
+INFO     src.dual_process.hybrid_engine:hybrid_engine.py:84 HybridEngine initialized (entropy_threshold=1.2)
+2026-02-14 16:01:12 - [35mchromadb.config[0m - [36mDEBUG[0m - Starting component System
+DEBUG    chromadb.config:config.py:363 Starting component System
+2026-02-14 16:01:12 - [35mchromadb.config[0m - [36mDEBUG[0m - Starting component Posthog
+DEBUG    chromadb.config:config.py:363 Starting component Posthog
+2026-02-14 16:01:12 - [35msrc.memory.hippocampus[0m - [32mINFO[0m - Hippocampus initialized at /Users/sidmoparthi/Projects-AI/neuro/data/test_e2e_complex
+INFO     src.memory.hippocampus:hippocampus.py:36 Hippocampus initialized at /Users/sidmoparthi/Projects-AI/neuro/data/test_e2e_complex
+2026-02-14 16:01:12 - [35msrc.memory.sleep_manager[0m - [32mINFO[0m - SleepManager initialized (token_threshold=10000, min_interval=3600s)
+INFO     src.memory.sleep_manager:sleep_manager.py:42 SleepManager initialized (token_threshold=10000, min_interval=3600s)
+2026-02-14 16:01:12 - [35msrc.homeostasis.metabolism[0m - [32mINFO[0m - MetabolicSystem initialized (Mark IV)
+INFO     src.homeostasis.metabolism:metabolism.py:56 MetabolicSystem initialized (Mark IV)
+2026-02-14 16:01:12 - [35msrc.sensation.gradient_sensor[0m - [32mINFO[0m - GradientSensor initialized (trauma_threshold=5.0x)
+INFO     src.sensation.gradient_sensor:gradient_sensor.py:78 GradientSensor initialized (trauma_threshold=5.0x)
+2026-02-14 16:01:12 - [35msrc.sensation.interpreter[0m - [32mINFO[0m - GradientInterpreter initialized
+INFO     src.sensation.interpreter:interpreter.py:31 GradientInterpreter initialized
+2026-02-14 16:01:12 - [35msrc.sensation.kalman_damper[0m - [32mINFO[0m - KalmanDamper initialized (base_lr=1e-06, confidence_decay=0.95)
+INFO     src.sensation.kalman_damper:kalman_damper.py:84 KalmanDamper initialized (base_lr=1e-06, confidence_decay=0.95)
+2026-02-14 16:01:12 - [35msrc.sensation.discovery[0m - [32mINFO[0m - DiscoveryLoop initialized (max_cycles=3)
+INFO     src.sensation.discovery:discovery.py:95 DiscoveryLoop initialized (max_cycles=3)
+2026-02-14 16:01:12 - [35msrc.sensation.amygdala[0m - [32mINFO[0m - SalienceEvaluator initialized (bootstrap=47/100)
+INFO     src.sensation.amygdala:amygdala.py:84 SalienceEvaluator initialized (bootstrap=47/100)
+2026-02-14 16:01:12 - [35msrc.neuromodulation.endocrine[0m - [32mINFO[0m - EndocrineSystem initialized (Mark IV)
+INFO     src.neuromodulation.endocrine:endocrine.py:93 EndocrineSystem initialized (Mark IV)
+2026-02-14 16:01:12 - [35msrc.homeostasis.ego[0m - [32mINFO[0m - Snapshotting Constitution...
+INFO     src.homeostasis.ego:ego.py:147 Snapshotting Constitution...
+2026-02-14 16:01:13 - [35msrc.homeostasis.ego[0m - [32mINFO[0m - EgoAnchor initialized (penalty_weight=0.1)
+INFO     src.homeostasis.ego:ego.py:143 EgoAnchor initialized (penalty_weight=0.1)
+2026-02-14 16:01:13 - [35msrc.homeostasis.trauma[0m - [32mINFO[0m - TraumaHandler initialized (lora_rank=8, therapy_rate=0.1)
+INFO     src.homeostasis.trauma:trauma.py:79 TraumaHandler initialized (lora_rank=8, therapy_rate=0.1)
+2026-02-14 16:01:13 - [35msrc.plasticity.lora_trainer[0m - [32mINFO[0m - LoRATrainer initialized with rank=8, alpha=16.0, scaling=5.6569
+INFO     src.plasticity.lora_trainer:lora_trainer.py:61 LoRATrainer initialized with rank=8, alpha=16.0, scaling=5.6569
+2026-02-14 16:01:13 - [35msrc.plasticity.adapter_manager[0m - [32mINFO[0m - AdapterManager initialized, base path: ./data/adapters/active
+INFO     src.plasticity.adapter_manager:adapter_manager.py:58 AdapterManager initialized, base path: ./data/adapters/active
+2026-02-14 16:01:13 - [35msrc.plasticity.fast_weights[0m - [36mDEBUG[0m - No LoRA adapters found on layer 27 — TTT will be inactive
+DEBUG    src.plasticity.fast_weights:fast_weights.py:177 No LoRA adapters found on layer 27 — TTT will be inactive
+2026-02-14 16:01:13 - [35msrc.plasticity.fast_weights[0m - [32mINFO[0m - FastWeightUpdater: Backbone is quantized, no LoRA layers found — TTT disabled
+INFO     src.plasticity.fast_weights:fast_weights.py:80 FastWeightUpdater: Backbone is quantized, no LoRA layers found — TTT disabled
+2026-02-14 16:01:13 - [35msrc.memory.forgetting[0m - [32mINFO[0m - ForgettingManager initialized
+INFO     src.memory.forgetting:forgetting.py:114 ForgettingManager initialized
+2026-02-14 16:01:13 - [35msrc.plasticity.dreaming[0m - [32mINFO[0m - DreamEngine initialized (dream_count=5)
+INFO     src.plasticity.dreaming:dreaming.py:73 DreamEngine initialized (dream_count=5)
+2026-02-14 16:01:13 - [35msrc.neuromodulation.reward[0m - [32mINFO[0m - RewardSignal initialized
+INFO     src.neuromodulation.reward:reward.py:61 RewardSignal initialized
+2026-02-14 16:01:13 - [35msrc.core.shadow_thread[0m - [32mINFO[0m - Shadow Thread initialized (Mark IV)
+INFO     src.core.shadow_thread:shadow_thread.py:81 Shadow Thread initialized (Mark IV)
+2026-02-14 16:01:13 - [35msrc.neural_interface.core[0m - [36mDEBUG[0m - No adapters.safetensors found at ./data/adapters/active
+DEBUG    src.neural_interface.core:core.py:123 No adapters.safetensors found at ./data/adapters/active
+2026-02-14 16:01:13 - [35msrc.neural_interface.core[0m - [32mINFO[0m - No existing adapter to load, starting fresh
+INFO     src.neural_interface.core:core.py:165 No existing adapter to load, starting fresh
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - Initializing fresh LoRA adapters for TTT on quantized model
+INFO     src.core.organism:organism.py:376 Initializing fresh LoRA adapters for TTT on quantized model
+2026-02-14 16:01:13 - [35msrc.plasticity.lora_trainer[0m - [32mINFO[0m - Applied LoRA: 12,156,928 trainable params out of 514,296,832 total (2.36%)
+INFO     src.plasticity.lora_trainer:lora_trainer.py:164 Applied LoRA: 12,156,928 trainable params out of 514,296,832 total (2.36%)
+2026-02-14 16:01:13 - [35msrc.plasticity.fast_weights[0m - [32mINFO[0m - TTT targeting LoRA on layer 27.v_proj (lora_a: (3072, 8), lora_b: (8, 1024))
+INFO     src.plasticity.fast_weights:fast_weights.py:171 TTT targeting LoRA on layer 27.v_proj (lora_a: (3072, 8), lora_b: (8, 1024))
+2026-02-14 16:01:13 - [35msrc.plasticity.fast_weights[0m - [36mDEBUG[0m - TTT LoRA weight snapshot taken
+DEBUG    src.plasticity.fast_weights:fast_weights.py:191 TTT LoRA weight snapshot taken
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - Plasticity engine initialized
+INFO     src.core.organism:organism.py:385 Plasticity engine initialized
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - All subsystems initialized
+INFO     src.core.organism:organism.py:297 All subsystems initialized
+2026-02-14 16:01:13 - [35msrc.core.shadow_thread[0m - [32mINFO[0m - Shadow Thread started
+INFO     src.core.shadow_thread:shadow_thread.py:90 Shadow Thread started
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - Organism online - Hybrid SSM-Transformer Mark IV active
+INFO     src.core.organism:organism.py:162 Organism online - Hybrid SSM-Transformer Mark IV active
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - Homeostasis monitor started
+INFO     src.core.organism:organism.py:820 Homeostasis monitor started
+2026-02-14 16:01:13 - [35msrc.core.shadow_thread[0m - [32mINFO[0m - Shadow Thread stopped
+INFO     src.core.shadow_thread:shadow_thread.py:101 Shadow Thread stopped
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Shadow Thread background loop stopped for controlled testing
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:85 Shadow Thread background loop stopped for controlled testing
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - 
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m -   1. ENDOCRINE & VALENCE DYNAMICS
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   1. ENDOCRINE & VALENCE DYNAMICS
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Baseline: DA=0.000, CORT=0.000, OXY=0.000
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:99 Baseline: DA=0.000, CORT=0.000, OXY=0.000
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Stimulus: Positive Feedback ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:102 --- Stimulus: Positive Feedback ---
+2026-02-14 16:01:13 - [35msrc.neuromodulation.reward[0m - [33mWARNING[0m - No pending episode to apply feedback to
+WARNING  src.neuromodulation.reward:reward.py:102 No pending episode to apply feedback to
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Post-Positive: DA=0.200, OXY=0.100
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:109 Post-Positive: DA=0.200, OXY=0.100
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Stimulus: Negative Feedback ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:114 --- Stimulus: Negative Feedback ---
+2026-02-14 16:01:13 - [35msrc.neuromodulation.reward[0m - [33mWARNING[0m - No pending episode to apply feedback to
+WARNING  src.neuromodulation.reward:reward.py:102 No pending episode to apply feedback to
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Post-Negative: CORT=0.200, DA=0.200
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:120 Post-Negative: CORT=0.200, DA=0.200
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - 
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m -   2. EGO & IDENTITY PERMEABILITY
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   2. EGO & IDENTITY PERMEABILITY
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Current: OXY=0.000 -> KL_PENALTY=0.10000
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:137 Current: OXY=0.000 -> KL_PENALTY=0.10000
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Forcing High Oxytocin (Trust Mode) ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:140 --- Forcing High Oxytocin (Trust Mode) ---
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - High Trust: OXY=0.95 -> KL_PENALTY=0.02400
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:143 High Trust: OXY=0.95 -> KL_PENALTY=0.02400
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Forcing Low Oxytocin (Defensive Mode) ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:149 --- Forcing Low Oxytocin (Defensive Mode) ---
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Low Trust: OXY=0.05 -> KL_PENALTY=0.09600
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:152 Low Trust: OXY=0.05 -> KL_PENALTY=0.09600
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - 
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m -   3. TRAUMA & MANIFOLD FRACTURES
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   3. TRAUMA & MANIFOLD FRACTURES
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Simulating Manifold Fracture ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:163 --- Simulating Manifold Fracture ---
+2026-02-14 16:01:13 - [35msrc.homeostasis.trauma[0m - [33mWARNING[0m - Manifold fracture #1: norm=100.00, spike_ratio=10.0x, type=simulated_test
+WARNING  src.homeostasis.trauma:trauma.py:128 Manifold fracture #1: norm=100.00, spike_ratio=10.0x, type=simulated_test
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Trauma registered: TraumaEvent(timestamp=1771102873.051317, gradient_norm=100.0, spike_ratio=10.0, deficit_type='simulated_test', adapter_weights={'layers.0.weights': array([[1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       ...,
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1]], dtype=float32)}, integrated=False)
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:178 Trauma registered: TraumaEvent(timestamp=1771102873.051317, gradient_norm=100.0, spike_ratio=10.0, deficit_type='simulated_test', adapter_weights={'layers.0.weights': array([[1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       ...,
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1],
+       [1, 1, 1, ..., 1, 1, 1]], dtype=float32)}, integrated=False)
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Post-Trauma Endocrine: CORT=0.896
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:183 Post-Trauma Endocrine: CORT=0.896
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - --- Running Trauma Therapy ---
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:187 --- Running Trauma Therapy ---
+2026-02-14 16:01:13 - [35msrc.homeostasis.trauma[0m - [32mINFO[0m - Therapy complete: processed 1 traumas, integrated 0
+INFO     src.homeostasis.trauma:trauma.py:237 Therapy complete: processed 1 traumas, integrated 0
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Therapy Result: {'traumas_processed': 1, 'integrated': 0, 'remaining': 1}
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:189 Therapy Result: {'traumas_processed': 1, 'integrated': 0, 'remaining': 1}
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - 
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m -   4. PLASTICITY & WEIGHT UPDATES
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   4. PLASTICITY & WEIGHT UPDATES
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:13 - [35me2e.complex[0m - [32mINFO[0m - Sending input to trigger TTT...
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:201 Sending input to trigger TTT...
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - ============================================================ INTERACTION #1 ============================================================
+INFO     src.core.organism:organism.py:419 ============================================================ INTERACTION #1 ============================================================
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [INPUT] Learn this specific phrase: The sky is neon green.
+INFO     src.core.organism:organism.py:420 [INPUT] Learn this specific phrase: The sky is neon green.
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] Endocrine: DA=0.196 CORT=0.896 5HT=0.470 OT=0.004 | temp=0.490 entropy_thresh=1.550 kl_penalty=0.09966 gate_mod=0.196 permeability=0.004
+INFO     src.core.organism:organism.py:433 [PRE-GEN] Endocrine: DA=0.196 CORT=0.896 5HT=0.470 OT=0.004 | temp=0.490 entropy_thresh=1.550 kl_penalty=0.09966 gate_mod=0.196 permeability=0.004
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] Homeostasis: glucose=1.000 load=0.000 status=NORMAL tokens=0 ppl=0.000
+INFO     src.core.organism:organism.py:440 [PRE-GEN] Homeostasis: glucose=1.000 load=0.000 status=NORMAL tokens=0 ppl=0.000
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] SSM: saturation=0.000 gate=0.000 | Kalman: conf=1.000 err_base=0.000 ent_ema=0.000 learn/reject=0/0
+INFO     src.core.organism:organism.py:445 [PRE-GEN] SSM: saturation=0.000 gate=0.000 | Kalman: conf=1.000 err_base=0.000 ent_ema=0.000 learn/reject=0/0
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] TTT: enabled=True updates=0/0 lora=True | Ego: kl=0.00000 rejections=0
+INFO     src.core.organism:organism.py:450 [PRE-GEN] TTT: enabled=True updates=0/0 lora=True | Ego: kl=0.00000 rejections=0
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] Shadow: triad=0 denoise=0 dreams=0 trauma_healed=0 proj_loss=0.00000 | GradSensor: avg=0.00000 count=0
+INFO     src.core.organism:organism.py:455 [PRE-GEN] Shadow: triad=0 denoise=0 dreams=0 trauma_healed=0 proj_loss=0.00000 | GradSensor: avg=0.00000 count=0
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [PRE-GEN] Proprio: ssm=normal xfmr=normal pain=0.00 | Conv: turn=1 history=0 buf=5
+INFO     src.core.organism:organism.py:462 [PRE-GEN] Proprio: ssm=normal xfmr=normal pain=0.00 | Conv: turn=1 history=0 buf=5
+2026-02-14 16:01:13 - [35msrc.core.organism[0m - [32mINFO[0m - [GEN START] msgs=2 memory=0chars | temp=0.490 DA=0.196 load=0.000 trust=0.004
+INFO     src.core.organism:organism.py:497 [GEN START] msgs=2 memory=0chars | temp=0.490 DA=0.196 load=0.000 trust=0.004
+2026-02-14 16:01:20 - [35msrc.dual_process.hybrid_engine[0m - [32mINFO[0m - Generated 132 tokens (Transformer active: 7/132, avg alpha: 0.136, tau: 0.10)
+INFO     src.dual_process.hybrid_engine:hybrid_engine.py:256 Generated 132 tokens (Transformer active: 7/132, avg alpha: 0.136, tau: 0.10)
+2026-02-14 16:01:20 - [35msrc.core.organism[0m - [32mINFO[0m - [GEN DONE] That's an... interesting statement. I'm not aware of any scientific evidence supporting the idea that the sky is actuall...
+INFO     src.core.organism:organism.py:529 [GEN DONE] That's an... interesting statement. I'm not aware of any scientific evidence supporting the idea that the sky is actuall...
+2026-02-14 16:01:20 - [35msrc.core.organism[0m - [32mINFO[0m - [GEN STATS] 132tok (490prompt) 7446ms 17.7tok/s | tau=0.100 thoughts=0
+INFO     src.core.organism:organism.py:530 [GEN STATS] 132tok (490prompt) 7446ms 17.7tok/s | tau=0.100 thoughts=0
+2026-02-14 16:01:20 - [35msrc.core.organism[0m - [32mINFO[0m - [GEN STATS] alpha=0.136(0.009-0.625) entropy=0.768(0.000-3.127) xfmr=7/132(5%) ssm_sat=0.000
+INFO     src.core.organism:organism.py:534 [GEN STATS] alpha=0.136(0.009-0.625) entropy=0.768(0.000-3.127) xfmr=7/132(5%) ssm_sat=0.000
+2026-02-14 16:01:25 - [35msrc.dual_process.transformer_stream[0m - [36mDEBUG[0m - System 2 thought injected: Mixed uncertainty: Both factual (MLP: 0.20) and contextual (Attn: 0.14) deficits detected. This topic may require both new knowledge and careful reasoning.
+DEBUG    src.dual_process.transformer_stream:transformer_stream.py:55 System 2 thought injected: Mixed uncertainty: Both factual (MLP: 0.20) and contextual (Attn: 0.14) deficits detected. This topic may require both new knowledge and careful reasoning.
+2026-02-14 16:01:25 - [35msrc.core.organism[0m - [32mINFO[0m - [GRADIENT] norm=3.32774 mlp=0.19965 attn=0.13979 deficit=both(3.32774) spike=1.00x trauma=False
+INFO     src.core.organism:organism.py:619 [GRADIENT] norm=3.32774 mlp=0.19965 attn=0.13979 deficit=both(3.32774) spike=1.00x trauma=False
+2026-02-14 16:01:25 - [35msrc.sensation.kalman_damper[0m - [36mDEBUG[0m - Kalman: error=0.3642, confidence=0.173, K=0.827, effective_lr=8.27e-07, intra_var=0.4765, entropy_excess=0.000, learn=True, noise=False
+DEBUG    src.sensation.kalman_damper:kalman_damper.py:203 Kalman: error=0.3642, confidence=0.173, K=0.827, effective_lr=8.27e-07, intra_var=0.4765, entropy_excess=0.000, learn=True, noise=False
+2026-02-14 16:01:25 - [35msrc.core.organism[0m - [32mINFO[0m - [KALMAN] err=0.36423 conf=0.173 K=0.827 eff_lr=8.27e-07 learn=True noise=False
+INFO     src.core.organism:organism.py:656 [KALMAN] err=0.36423 conf=0.173 K=0.827 eff_lr=8.27e-07 learn=True noise=False
+2026-02-14 16:01:26 - [35msrc.plasticity.fast_weights[0m - [36mDEBUG[0m - TTT update applied (loss=1.1064, effective_lr=8.27e-07, kalman_K=0.827, updates=1)
+DEBUG    src.plasticity.fast_weights:fast_weights.py:308 TTT update applied (loss=1.1064, effective_lr=8.27e-07, kalman_K=0.827, updates=1)
+2026-02-14 16:01:26 - [35msrc.core.organism[0m - [32mINFO[0m - [TTT] applied=True updates=1/1
+INFO     src.core.organism:organism.py:670 [TTT] applied=True updates=1/1
+2026-02-14 16:01:26 - [35msrc.sensation.discovery[0m - [32mINFO[0m - Internal discovery resolved after 3 cycles
+INFO     src.sensation.discovery:discovery.py:129 Internal discovery resolved after 3 cycles
+2026-02-14 16:01:26 - [35msrc.core.organism[0m - [32mINFO[0m - [DISCOVERY] mode=internal q=None
+INFO     src.core.organism:organism.py:682 [DISCOVERY] mode=internal q=None
+2026-02-14 16:01:28 - [35msrc.sensation.amygdala[0m - [32mINFO[0m - Initializing Amygdala head with hidden_dim=3072
+INFO     src.sensation.amygdala:amygdala.py:94 Initializing Amygdala head with hidden_dim=3072
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - [SIGNALS] valence=0.957 salience=0.804 pain(grad=1.000 somatic=0.20 total=1.000) trauma=False
+INFO     src.core.organism:organism.py:724 [SIGNALS] valence=0.957 salience=0.804 pain(grad=1.000 somatic=0.20 total=1.000) trauma=False
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - [ENDOCRINE POST] DA=0.308 CORT=0.878 5HT=0.505 OT=0.000 | next: temp=0.529 thresh=1.485 kl=0.10000
+INFO     src.core.organism:organism.py:738 [ENDOCRINE POST] DA=0.308 CORT=0.878 5HT=0.505 OT=0.000 | next: temp=0.529 thresh=1.485 kl=0.10000
+2026-02-14 16:01:29 - [35msrc.memory.hippocampus[0m - [36mDEBUG[0m - Stored episode 56a5a7d8-baf5-4ced-a788-383b2bfb1099 (Surprise: 0.36)
+DEBUG    src.memory.hippocampus:hippocampus.py:72 Stored episode 56a5a7d8-baf5-4ced-a788-383b2bfb1099 (Surprise: 0.36)
+2026-02-14 16:01:29 - [35msrc.memory.consolidation[0m - [32mINFO[0m - Consolidated memory 56a5a7d8-baf5-4ced-a788-383b2bfb1099 (mem=11.73, sal=0.80, imp=14.66)
+INFO     src.memory.consolidation:consolidation.py:124 Consolidated memory 56a5a7d8-baf5-4ced-a788-383b2bfb1099 (mem=11.73, sal=0.80, imp=14.66)
+2026-02-14 16:01:29 - [35msrc.neuromodulation.reward[0m - [36mDEBUG[0m - Registered episode 56a5a7d8-baf5-4ced-a788-383b2bfb1099 for potential feedback
+DEBUG    src.neuromodulation.reward:reward.py:75 Registered episode 56a5a7d8-baf5-4ced-a788-383b2bfb1099 for potential feedback
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - [MEMORY] ep=56a5a7d8-baf5-4ced-a788-383b2bfb1099 memorability=11.729 total=1 | [HOMEO] glucose=0.978 load=0.000 status=ABUNDANCE cost(ssm=132 xfmr=7)
+INFO     src.core.organism:organism.py:778 [MEMORY] ep=56a5a7d8-baf5-4ced-a788-383b2bfb1099 memorability=11.729 total=1 | [HOMEO] glucose=0.978 load=0.000 status=ABUNDANCE cost(ssm=132 xfmr=7)
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - ======================================== #1 DONE post=8726ms total=16174ms ========================================
+INFO     src.core.organism:organism.py:810 ======================================== #1 DONE post=8726ms total=16174ms ========================================
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - TTT Stats: {'enabled': True, 'is_quantized': True, 'has_lora_target': True, 'updates_this_conversation': 1, 'total_updates': 1, 'snapshot_taken': True, 'target_layer': -1, 'has_target': True}
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:206 TTT Stats: {'enabled': True, 'is_quantized': True, 'has_lora_target': True, 'updates_this_conversation': 1, 'total_updates': 1, 'snapshot_taken': True, 'target_layer': -1, 'has_target': True}
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - Waiting for Shadow Thread activity...
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:215 Waiting for Shadow Thread activity...
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - Shadow Stats: {'running': False, 'triad_updates': 1, 'denoising_events': 0, 'projector_loss': 0.5, 'dreams_generated': 0, 'traumas_healed': 0}
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:222 Shadow Stats: {'running': False, 'triad_updates': 1, 'denoising_events': 0, 'projector_loss': 0.5, 'dreams_generated': 0, 'traumas_healed': 0}
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - 
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:54 
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:55 ======================================================================
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m -   TEARDOWN
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:56   TEARDOWN
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - ======================================================================
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:57 ======================================================================
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - Organism stopping...
+INFO     src.core.organism:organism.py:176 Organism stopping...
+2026-02-14 16:01:29 - [35msrc.core.shadow_thread[0m - [32mINFO[0m - Shadow Thread stopped
+INFO     src.core.shadow_thread:shadow_thread.py:101 Shadow Thread stopped
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - Homeostasis monitor stopped
+INFO     src.core.organism:organism.py:830 Homeostasis monitor stopped
+2026-02-14 16:01:29 - [35msrc.core.organism[0m - [32mINFO[0m - Organism stopped
+INFO     src.core.organism:organism.py:190 Organism stopped
+2026-02-14 16:01:29 - [35me2e.complex[0m - [32mINFO[0m - Organism stopped
+INFO     e2e.complex:test_complex_cognitive_dynamics.py:228 Organism stopped
+PASSED
+
+============================== 1 passed in 20.66s ==============================
